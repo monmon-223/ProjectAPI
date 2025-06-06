@@ -1,9 +1,25 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Project.API.Middleware;
+using Project.Application.Common;
+using Project.Application.Features.Projects.Commands.CreateProject;
+using Project.Application.Features.Projects.Commands.DeleteProject;
+using Project.Application.Features.Projects.Commands.UpdateProject;
+using Project.Application.Features.Projects.Queries.GetByIdProject;
+using Project.Application.Features.Projects.Queries.GetPagingProject;
+using Project.Application.Features.ProjectTasks.Commands.CreateProjectTask;
+using Project.Application.Features.ProjectTasks.Commands.DeleteProjectTask;
+using Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask;
+using Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask;
+using Project.Application.Features.ProjectTasks.Queries.GetProjectTaskById;
+using Project.Application.Features.ProjectTasks.Queries.UpdateProjectTask;
+using Project.Application.Features.ProjectTaskss.Commands.DeleteProjectTask;
 using Project.Application.Interfaces.CQRS;
+using Project.Application.Interfaces.CQRS.Commands;
+using Project.Application.Interfaces.CQRS.Queries;
 using Project.Application.Interfaces.Repositories;
 using Project.Application.Interfaces.UnitOfWork;
 using Project.Application.UseCases;
+using Project.Domain.Entities;
 using Project.Infrastructure.Persistence.Configurations;
 using Project.Infrastructure.Persistence.Database;
 using Project.Infratructure.Persistence.Database;
@@ -42,10 +58,21 @@ builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepositor
 builder.Services.AddScoped<IUseCaseDispatcher, UseCaseDispatcher>();
 
 // Đăng ký các command handler
+builder.Services.AddScoped<ICommandHandler<CreateProjectCommand, ProjectInfo>, CreateProjectCommandHandler>();
+builder.Services.AddScoped<ICommandHandler<UpdateProjectCommand, ProjectInfo>, UpdateProjectCommandHandler>();
+builder.Services.AddScoped<ICommandHandler<DeleteProjectCommand>, DeleteProjectCommandHandler>();
 
+builder.Services.AddScoped<ICommandHandler<CreateProjectTaskCommand, ProjectTask>, CreateProjectTaskCommandHandler>();
+builder.Services.AddScoped<ICommandHandler<UpdateProjectTaskCommand, ProjectTask>, UpdateProjectTaskCommandHandler>();
+builder.Services.AddScoped<ICommandHandler<DeleteProjectTaskCommand>, DeleteProjectTaskCommandHandler>();
 
 // Đăng ký các query handler
+builder.Services.AddScoped<IQueryHandler<GetProjectByIdQuery, ProjectInfo>, GetProjectByIdQueryHandler>();
+builder.Services.AddScoped<IQueryHandler<GetPagingProjectQuery, PageResult<ProjectResponse>>, GetPagingProjectQueryHandler>();
 
+
+builder.Services.AddScoped<IQueryHandler<GetProjectTaskByIdQuery, ProjectTask>, GetProjectTaskByIdQueryHandler>();
+builder.Services.AddScoped<IQueryHandler<GetPagingProjectTaskQuery, PageResult<ProjectTaskResponse>>, GetPagingProjectTaskQueryHandler>();
 
 builder.Services.Configure<RouteOptions>(options =>
 {
