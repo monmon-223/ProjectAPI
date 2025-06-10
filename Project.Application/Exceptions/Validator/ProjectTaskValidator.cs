@@ -1,5 +1,7 @@
-﻿using Project.Application.Features.ProjectTasks.Commands.CreateProjectTask;
+﻿using Project.Application.Exceptions;
+using Project.Application.Features.ProjectTasks.Commands.CreateProjectTask;
 using Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask;
+using Project.Domain.Common;
 using System.Text.RegularExpressions;
 
 namespace Project.Application.Exceptions.Validator
@@ -11,7 +13,7 @@ namespace Project.Application.Exceptions.Validator
             ValidateName(command.Name);
             ValidateUserId(command.UserId);
             ValidateNote(command.Note);
-            ValidateStatus(ConvertStatus(command.Status));
+            ValidateStatus(command.Status);
             ValidateDueDate(command.DueDate);
             ValidateExpireDate(command.ExpireDate, command.DueDate);
             ValidateProjectId(command.ProjectId);
@@ -22,13 +24,15 @@ namespace Project.Application.Exceptions.Validator
             if (command.Name != null) ValidateName(command.Name);
             if (command.UserId != null) ValidateUserId(command.UserId);
             if (command.Note != null) ValidateNote(command.Note);
-            if (command.Status != null) ValidateStatus(ConvertStatus(command.Status));
+            if (command.Status.HasValue) ValidateStatus(command.Status);
             if (command.DueDate.HasValue) ValidateDueDate(command.DueDate);
             if (command.ExpireDate.HasValue) ValidateExpireDate(command.ExpireDate, command.DueDate);
         }
 
         public static void ValidateName(string name)
         {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new BadRequestException("Tên nhiệm vụ không được để trống.");
 
             if (name.Length > 100)
                 throw new BadRequestException("Tên nhiệm vụ không được vượt quá 100 ký tự.");
@@ -39,6 +43,8 @@ namespace Project.Application.Exceptions.Validator
 
         public static void ValidateUserId(string userId)
         {
+            if (string.IsNullOrWhiteSpace(userId))
+                throw new BadRequestException("UserId không được để trống.");
 
             if (userId.Length > 50)
                 throw new BadRequestException("UserId không được vượt quá 50 ký tự.");
@@ -59,23 +65,24 @@ namespace Project.Application.Exceptions.Validator
             }
         }
 
-        public static void ValidateStatus(bool status)
+        public static void ValidateStatus(ProjectTaskStatus? status)
         {
-            // Không cần validate thêm vì chỉ là true/false
+            if (!status.HasValue)
+                throw new BadRequestException("Trạng thái không được để trống.");
         }
 
-        public static void ValidateDueDate(DateTimeOffset? dueDate)
+        public static void ValidateDueDate(DateOnly? dueDate)
         {
-            if (dueDate.HasValue && dueDate.Value < DateTimeOffset.Now)
+            if (dueDate.HasValue && dueDate.Value < DateOnly.FromDateTime(DateTime.Today))
                 throw new BadRequestException("Ngày đến hạn không được nhỏ hơn ngày hiện tại.");
         }
 
-        public static void ValidateExpireDate(DateTimeOffset? expireDate, DateTimeOffset? dueDate)
+        public static void ValidateExpireDate(DateOnly? expireDate, DateOnly? dueDate)
         {
-            if (expireDate.HasValue && expireDate.Value < DateTimeOffset.Now)
+            if (expireDate.HasValue && expireDate.Value < DateOnly.FromDateTime(DateTime.Today))
                 throw new BadRequestException("Ngày hết hạn không được nhỏ hơn ngày hiện tại.");
 
-            if (expireDate.HasValue && dueDate.HasValue && expireDate < dueDate)
+            if (expireDate.HasValue && dueDate.HasValue && expireDate.Value < dueDate.Value)
                 throw new BadRequestException("Ngày hết hạn không được nhỏ hơn ngày đến hạn.");
         }
 
@@ -83,18 +90,15 @@ namespace Project.Application.Exceptions.Validator
         {
             if (projectId != null)
             {
+                if (string.IsNullOrWhiteSpace(projectId))
+                    throw new BadRequestException("ProjectId không được để trống.");
+
                 if (projectId.Length > 50)
                     throw new BadRequestException("ProjectId không được vượt quá 50 ký tự.");
 
                 if (!Regex.IsMatch(projectId, @"^[a-zA-Z0-9 _-]+$"))
                     throw new BadRequestException("ProjectId không được chứa ký tự đặc biệt.");
             }
-        }
-
-        private static bool ConvertStatus(string? status)
-        {
-            if (status == null) throw new BadRequestException("Trạng thái không được để trống.");
-            return status.ToLower() == "active"; // Ví dụ: "Active" -> true, khác -> false
         }
     }
 }

@@ -17,9 +17,11 @@ using Project.Application.Interfaces.CQRS;
 using Project.Application.Interfaces.CQRS.Commands;
 using Project.Application.Interfaces.CQRS.Queries;
 using Project.Application.Interfaces.Repositories;
+using Project.Application.Interfaces.Service;
 using Project.Application.Interfaces.UnitOfWork;
 using Project.Application.UseCases;
 using Project.Domain.Entities;
+using Project.Infrastructure.Dependencies;
 using Project.Infrastructure.Persistence.Configurations;
 using Project.Infrastructure.Persistence.Database;
 using Project.Infratructure.Persistence.Database;
@@ -74,12 +76,19 @@ builder.Services.AddScoped<IQueryHandler<GetPagingProjectQuery, PageResult<Proje
 builder.Services.AddScoped<IQueryHandler<GetProjectTaskByIdQuery, ProjectTask>, GetProjectTaskByIdQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetPagingProjectTaskQuery, PageResult<ProjectTaskResponse>>, GetPagingProjectTaskQueryHandler>();
 
+
+builder.Services.AddHttpClient<IAccountService, AccountService>(client =>
+{
+    client.BaseAddress = new Uri("https://authorize-api-dev.lighttail.com/swagger/index.html");
+});
+
 builder.Services.Configure<RouteOptions>(options =>
 {
     options.LowercaseUrls = true;
 });
 
 var app = builder.Build();
+
 
 // Gọi Seed() khi khởi động
 using (var scope = app.Services.CreateScope())

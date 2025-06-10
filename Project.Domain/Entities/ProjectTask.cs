@@ -8,8 +8,8 @@ namespace Project.Domain.Entities
         public required string UserId { get; set; }
         public string? Note { get; set; }
         public bool Status { get; set; }
-        public DateTimeOffset? DueDate { get; set; }
-        public DateTimeOffset? ExpireDate { get; set; }
+        public DateTime? DueDate { get; set; }
+        public DateTime? ExpireDate { get; set; }
         public string? ProjectId { get; set; }
     }
 }
