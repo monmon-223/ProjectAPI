@@ -35,7 +35,7 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
             {
                 Name = command.Name,
                 Note = command.Note,
-                Status = command.Status?.ToLower() == "true" || command.Status?.ToLower() == "1" || command.Status?.ToLower() == "yes",
+                Status = command.Status,
                 DueDate = command.DueDate,
                 ExpireDate = command.ExpireDate,
                 UserId = command.UserId,

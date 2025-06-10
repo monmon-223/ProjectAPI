@@ -43,7 +43,7 @@ namespace Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask
 
             projectTask.Name = command.Name ?? projectTask.Name;
             projectTask.Note = command.Note;
-            projectTask.Status = command.Status?.ToLower() == "true" || command.Status?.ToLower() == "1" || command.Status?.ToLower() == "yes";
+            projectTask.Status = command.Status;
             projectTask.DueDate = command.DueDate;
             projectTask.ExpireDate = command.ExpireDate;
             projectTask.UserId = command.UserId ?? projectTask.UserId;
