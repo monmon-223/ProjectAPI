@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Project.Domain.Entities;
+using Project.Infratructure.Persistence.Configurations;
 
 namespace Project.Infrastructure.Persistence.Database
 {
@@ -12,6 +13,7 @@ namespace Project.Infrastructure.Persistence.Database
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.ConfigureEnums();
         }
     }
 }

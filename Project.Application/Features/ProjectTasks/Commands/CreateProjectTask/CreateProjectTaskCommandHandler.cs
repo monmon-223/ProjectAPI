@@ -1,4 +1,5 @@
 using Project.Application.Exceptions;
+using Project.Application.Exceptions.Validator;
 using Project.Application.Interfaces.CQRS.Commands;
 using Project.Application.Interfaces.Service;
 using Project.Application.Interfaces.UnitOfWork;
@@ -18,9 +19,23 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
             _unitOfWork = unitOfWork;
             _accountService = accountService;
         }
-
+        /// <summary>
+        /// Handles the creation of a new project task based on the provided command.
+        /// </summary>
+        /// <remarks>This method validates the input command, checks for existing project tasks with the
+        /// same name,  verifies the existence of the associated user and project (if provided), and ensures that date
+        /// values  are converted to UTC. If any validation fails, an appropriate exception is thrown.</remarks>
+        /// <param name="command">The <see cref="CreateProjectTaskCommand"/> containing the details of the project task to be created.</param>
+        /// <returns>A <see cref="Task{TResult}"/> representing the asynchronous operation, with a result of the created <see
+        /// cref="ProjectTask"/>.</returns>
+        /// <exception cref="BadRequestException">Thrown if: <list type="bullet"> <item><description>A project task with the same name already
+        /// exists.</description></item> <item><description>The specified user does not exist.</description></item>
+        /// <item><description>The specified project does not exist.</description></item> </list></exception>
         public async Task<ProjectTask> HandleAsync(CreateProjectTaskCommand command)
         {
+            // Gọi validator
+            ProjectTaskValidator.ValidateCreateProjectTask(command);
+
             // Validate toàn bộ command
             IEnumerable<ProjectTask> existingProjectTask = await _unitOfWork.GetRepository<ProjectTask>().FindAsync(p => p.Name == command.Name);
             if (existingProjectTask.Any())
@@ -37,56 +52,24 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
                     throw new BadRequestException($"Project Id:{MessageConstants.NotFound}");
             }
 
-            // Chuyển đổi Status từ chuỗi hoặc số sang enum
-            ProjectTaskStatus? status = null;
-            if (!string.IsNullOrWhiteSpace(command.Status))
-            {
-                if (Enum.TryParse<ProjectTaskStatus>(command.Status, true, out var parsedStatus))
-                {
-                    status = parsedStatus;
-                }
-                else if (int.TryParse(command.Status, out var statusValue) && Enum.IsDefined(typeof(ProjectTaskStatus), statusValue))
-                {
-                    status = (ProjectTaskStatus)statusValue;
-                }
-                else
-                {
-                    throw new BadRequestException($"Giá trị Status '{command.Status}' không hợp lệ. Các giá trị hợp lệ: {string.Join(", ", Enum.GetNames(typeof(ProjectTaskStatus)))} hoặc các số: 0 (Preparing), 1 (InProgress), 2 (Editing), 3 (Completed).");
-                }
-            }
-
-            // Chuyển đổi DueDate và ExpireDate từ chuỗi (nếu có) thành DateTime với giờ 00:00:00
+            // Chuyển đổi DueDate và ExpireDate thành DateTime với Kind.Utc
             DateTime? dueDate = null;
-            if (!string.IsNullOrWhiteSpace(command.DueDate?.ToString()))
+            if (command.DueDate.HasValue)
             {
-                if (DateTime.TryParse(command.DueDate.ToString(), out var parsedDate))
-                {
-                    dueDate = parsedDate.Date; // Lấy phần ngày và đặt giờ thành 00:00:00
-                }
-                else
-                {
-                    throw new BadRequestException($"Giá trị DueDate '{command.DueDate}' không hợp lệ. Vui lòng dùng định dạng như 'yyyy-MM-dd'.");
-                }
+                dueDate = DateTime.SpecifyKind(command.DueDate.Value, DateTimeKind.Utc);
             }
 
             DateTime? expireDate = null;
-            if (!string.IsNullOrWhiteSpace(command.ExpireDate?.ToString()))
+            if (command.ExpireDate.HasValue)
             {
-                if (DateTime.TryParse(command.ExpireDate.ToString(), out var parsedDate))
-                {
-                    expireDate = parsedDate.Date; // Lấy phần ngày và đặt giờ thành 00:00:00
-                }
-                else
-                {
-                    throw new BadRequestException($"Giá trị ExpireDate '{command.ExpireDate}' không hợp lệ. Vui lòng dùng định dạng như 'yyyy-MM-dd'.");
-                }
+                expireDate = DateTime.SpecifyKind(command.ExpireDate.Value, DateTimeKind.Utc);
             }
 
             ProjectTask projectTask = new()
             {
                 Name = command.Name,
                 Note = command.Note,
-                Status = status ?? ProjectTaskStatus.Preparing,
+                Status = command.Status ?? "Preparing", 
                 DueDate = dueDate,
                 ExpireDate = expireDate,
                 UserId = command.UserId,

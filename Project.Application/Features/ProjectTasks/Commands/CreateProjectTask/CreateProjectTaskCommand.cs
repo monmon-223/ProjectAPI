@@ -10,7 +10,7 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
         public string? Note { get; set; }
         public string? Status { get; set; }
         public DateTime? DueDate { get; set; }
-        public DateOnly? ExpireDate { get; set; }
+        public DateTime? ExpireDate { get; set; }
         public string UserId { get; set; } = string.Empty;
         public string ProjectId { get; set; } = string.Empty;
     }

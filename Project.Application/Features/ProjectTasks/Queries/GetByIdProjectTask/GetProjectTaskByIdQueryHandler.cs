@@ -14,7 +14,12 @@ namespace Project.Application.Features.ProjectTasks.Queries.GetProjectTaskById
         {
             _unitOfWork = unitOfWork;
         }
-
+        /// <summary>
+        /// Retrieves a project task by its unique identifier.
+        /// </summary>
+        /// <param name="command">The query containing the unique identifier of the project task to retrieve.</param>
+        /// <returns>The project task associated with the specified identifier.</returns>
+        /// <exception cref="KeyNotFoundException">Thrown if no project task is found with the specified identifier.</exception>
         public async Task<ProjectTask> HandleAsync(GetProjectTaskByIdQuery command)
         {
             ProjectTask? projectTask = await _unitOfWork.GetRepository<ProjectTask>().GetByIdAsync(command.Id);

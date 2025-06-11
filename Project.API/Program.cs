@@ -27,11 +27,16 @@ using Project.Infrastructure.Persistence.Database;
 using Project.Infratructure.Persistence.Database;
 using Project.Infratructure.Persistence.Repositories;
 using Project.Infratructure.UOW;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); 
+    });
 
 // Lấy DatabaseSettings từ configuration
 DatabaseSettings dbSettings = builder.Configuration.GetSection("Database").Get<DatabaseSettings>()!;

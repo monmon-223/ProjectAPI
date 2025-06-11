@@ -14,7 +14,15 @@ namespace Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask
             _unitOfWork = unitOfWork;
         }
 
-
+        /// <summary>
+        /// Handles the query to retrieve a paginated list of project tasks.
+        /// </summary>
+        /// <remarks>The method retrieves project tasks from the data source, orders them by their
+        /// creation date, and maps them to the <see cref="ProjectTaskResponse"/> type. The result includes only the
+        /// tasks for the specified page, based on the provided pagination parameters.</remarks>
+        /// <param name="query">The query containing pagination parameters, including the page index and page size.</param>
+        /// <returns>A <see cref="PageResult{T}"/> containing a collection of <see cref="ProjectTaskResponse"/> objects that
+        /// represent the project tasks for the specified page, along with pagination metadata.</returns>
         public async Task<PageResult<ProjectTaskResponse>> HandleAsync(GetPagingProjectTaskQuery query)
         {
             var selector = ObjectMapperExtensions.CreateMapExpression<ProjectTask, ProjectTaskResponse>();
