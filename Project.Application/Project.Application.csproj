@@ -16,7 +16,6 @@
 
   <ItemGroup>
     <Folder Include="Exceptions\Validator\" />
-    <Folder Include="Features\" />
   </ItemGroup>
 
 </Project>
