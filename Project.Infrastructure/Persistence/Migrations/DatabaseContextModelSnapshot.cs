@@ -22,6 +22,19 @@ namespace Project.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Project.Domain.Entities.DepartmentProject", b =>
+                {
+                    b.Property<string>("DepartmentId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProjectId")
+                        .HasColumnType("text");
+
+                    b.HasKey("DepartmentId", "ProjectId");
+
+                    b.ToTable("DepartmentProjects");
+                });
+
             modelBuilder.Entity("Project.Domain.Entities.ProjectInfo", b =>
                 {
                     b.Property<string>("Id")
@@ -112,6 +125,19 @@ namespace Project.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ProjectTasks");
+                });
+
+            modelBuilder.Entity("Project.Domain.Entities.UserProject", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProjectId")
+                        .HasColumnType("text");
+
+                    b.HasKey("UserId", "ProjectId");
+
+                    b.ToTable("UserProjects");
                 });
 #pragma warning restore 612, 618
         }
