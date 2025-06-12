@@ -1,5 +1,4 @@
-﻿using Project.Application.Exceptions;
-using Project.Application.Features.ProjectTasks.Commands.CreateProjectTask;
+﻿using Project.Application.Features.ProjectTasks.Commands.CreateProjectTask;
 using Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask;
 using Project.Domain.Common;
 using System.Text.RegularExpressions;

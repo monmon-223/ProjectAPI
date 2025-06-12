@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Project.API.Middleware;
 using Project.Application.Common;
+using Project.Application.Features.DepartmentProjects.Commands.AssignDepartmentProject;
+using Project.Application.Features.DepartmentProjects.Commands.UnassignDepartmentProject;
 using Project.Application.Features.Projects.Commands.CreateProject;
 using Project.Application.Features.Projects.Commands.DeleteProject;
 using Project.Application.Features.Projects.Commands.UpdateProject;
@@ -37,7 +39,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); 
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
 // Lấy DatabaseSettings từ configuration
@@ -74,6 +76,8 @@ builder.Services.AddScoped<ICommandHandler<DeleteProjectCommand>, DeleteProjectC
 builder.Services.AddScoped<ICommandHandler<CreateProjectTaskCommand, ProjectTask>, CreateProjectTaskCommandHandler>();
 builder.Services.AddScoped<ICommandHandler<UpdateProjectTaskCommand, ProjectTask>, UpdateProjectTaskCommandHandler>();
 builder.Services.AddScoped<ICommandHandler<DeleteProjectTaskCommand>, DeleteProjectTaskCommandHandler>();
+builder.Services.AddScoped<ICommandHandler<AssignDepartmentProjectCommand, DepartmentProject>, AssignDepartmentProjectCommandHandler>();
+builder.Services.AddScoped<ICommandHandler<UnassignDepartmentProjectCommand>, UnassignDepartmentProjectCommandHandler>();
 
 builder.Services.AddScoped<ICommandHandler<AssignUserProjectCommand, UserProject>, AssignUserProjectCommandHandler>();
 builder.Services.AddScoped<ICommandHandler<UnassignUserProjectCommand>, UnassignUserProjectCommandHandler>();
@@ -87,6 +91,10 @@ builder.Services.AddScoped<IQueryHandler<GetProjectTaskByIdQuery, ProjectTask>, 
 builder.Services.AddScoped<IQueryHandler<GetPagingProjectTaskQuery, PageResult<ProjectTaskResponse>>, GetPagingProjectTaskQueryHandler>();
 
 
+builder.Services.AddHttpClient<IDepartmentService, DepartmentService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7021/swagger/index.html");
+});
 //Đăng ký HttpClient
 builder.Services.AddHttpClient<IAccountService, AccountService>(client =>
 {

@@ -5,11 +5,9 @@ using Project.Application.Exceptions;
 using Project.Application.Features.ProjectTasks.Commands.CreateProjectTask;
 using Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask;
 using Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask;
-using Project.Application.Features.ProjectTasks.Queries.GetProjectTaskById;
 using Project.Application.Features.ProjectTasks.Queries.UpdateProjectTask;
 using Project.Application.Features.ProjectTaskss.Commands.DeleteProjectTask;
 using Project.Application.Interfaces.CQRS;
-using Project.Domain.Common;
 using Project.Domain.Common.Constants;
 using Project.Domain.Entities;
 
@@ -160,7 +158,7 @@ namespace Project.API.Controllers
                 Id = id,
                 Name = request.Name,
                 Note = request.Note,
-                Status = request.Status, 
+                Status = request.Status,
                 DueDate = dueDate,
                 ExpireDate = expireDate,
                 UserId = request.UserId

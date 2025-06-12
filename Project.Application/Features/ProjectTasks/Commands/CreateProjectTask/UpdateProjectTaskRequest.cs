@@ -1,5 +1,3 @@
-using Project.Domain.Common;
-
 namespace Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask
 {
     public class CreateProjectTaskRequest
