@@ -1,5 +1,4 @@
-﻿using Project.Application.Exceptions;
-using Project.Application.Interfaces.Service;
+﻿using Project.Application.Interfaces.Service;
 
 namespace Project.Infrastructure.Dependencies
 {

@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Project.Domain.Common;
 using Project.Domain.Entities;
 
 namespace Project.Infratructure.Persistence.Configurations
@@ -8,9 +7,9 @@ namespace Project.Infratructure.Persistence.Configurations
     {
         public static void ConfigureEnums(this ModelBuilder modelBuilder)
         {
-                    modelBuilder.Entity<ProjectTask>()
-                .Property(u => u.Status)
-                .HasConversion<string>();
+            modelBuilder.Entity<ProjectTask>()
+        .Property(u => u.Status)
+        .HasConversion<string>();
         }
     }
 }

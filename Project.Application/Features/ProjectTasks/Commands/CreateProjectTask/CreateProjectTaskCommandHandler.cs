@@ -3,7 +3,6 @@ using Project.Application.Exceptions.Validator;
 using Project.Application.Interfaces.CQRS.Commands;
 using Project.Application.Interfaces.Service;
 using Project.Application.Interfaces.UnitOfWork;
-using Project.Domain.Common;
 using Project.Domain.Common.Constants;
 using Project.Domain.Entities;
 
@@ -69,7 +68,7 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
             {
                 Name = command.Name,
                 Note = command.Note,
-                Status = command.Status ?? "Preparing", 
+                Status = command.Status ?? "Preparing",
                 DueDate = dueDate,
                 ExpireDate = expireDate,
                 UserId = command.UserId,
