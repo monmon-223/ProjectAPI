@@ -18,7 +18,19 @@ namespace Project.Application.Features.DepartmentProjects.Commands.AssignDepartm
             _unitOfWork = unitOfWork;
             _departmentService = departmentService;
         }
-
+        /// <summary>
+        /// Xử lý yêu cầu tạo mới DepartmentProject
+        /// </summary>
+        /// <param name="command">Đối tượng lệnh chứa ID của Department và ID của Project cần gán</param>
+        /// <returns>
+        /// Một đối tượng <see cref="DepartmentProject"/> chứa thông tin về  DepartmentID và ProjectID vừa được gán
+        /// </returns>
+        /// <exception cref="BadRequestException">
+        /// - Dữ liệu đầu vào của command không hợp lệ
+        /// - Không tìm thấy Department với DepartmentID được cung cấp
+        /// - Không tìm thấy Project với ProjectID được cung cấp
+        /// - Sự kết hợp giữa DepartmentID và ProjectID đã tồn tại (trùng lặp).
+        /// </exception>
         public async Task<DepartmentProject> HandleAsync(AssignDepartmentProjectCommand command)
         {
             // check valid 

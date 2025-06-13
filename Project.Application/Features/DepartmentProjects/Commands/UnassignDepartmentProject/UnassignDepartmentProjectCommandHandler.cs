@@ -17,6 +17,14 @@ namespace Project.Application.Features.DepartmentProjects.Commands.UnassignDepar
             _unitOfWork = unitOfWork;
             _departmentService = departmentService;
         }
+        /// <summary>
+        /// Xử lý yêu cầu gỡ bỏ DepartmentProject
+        /// </summary>
+        /// <param name="command">Đối tượng lệnh chứa ID của Department và ID của Project cần gỡ bỏ</param>
+        /// <returns>Void</returns>
+        /// <exception cref="BadRequestException">
+        /// - Không tìm thấy DepartmentProject
+        /// </exception>
         public async Task HandleAsync(UnassignDepartmentProjectCommand command)
         {
             IEnumerable<DepartmentProject> existingDepartmentProject = await _unitOfWork.GetRepository<DepartmentProject>().FindAsync(dp => dp.DepartmentId == command.DepartmentId && dp.ProjectId == command.ProjectId);
