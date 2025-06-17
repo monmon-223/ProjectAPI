@@ -1,7 +1,5 @@
 ﻿using Microsoft.Playwright;
-using Newtonsoft.Json.Linq;
 using System.Net;
-// using static System.Net.WebRequestMethods; // Cái này có thể không cần thiết, tùy thuộc vào các phần khác của code bạn
 
 namespace ProjectTest
 {
@@ -44,13 +42,13 @@ namespace ProjectTest
         }
 
         [Test]
-        public async Task GetProjectInfos_WithParameters_ReturnsSuccessAndData()
+        public async Task GetProjectInfos_WithDefaultParameters_ReturnsSuccessAndData()
         {
             // Gửi yêu cầu GET không kèm query parameter để sử dụng giá trị mặc định của API
             var response = await _context.GetAsync("/api/projectinfos");
 
             // 3. Assert (Xác nhận kết quả)
-            Assert.IsTrue(response.Ok, $"API call was not successful. Status: {response.Status}");
+            Assert.AreEqual(HttpStatusCode.OK, (HttpStatusCode)response.Status);
 
             TestContext.WriteLine($"Response Body: {await response.TextAsync()}");
         }
@@ -86,6 +84,18 @@ namespace ProjectTest
             var response = await _context.GetAsync($"/api/projectinfos?pageIndex={pageindex}&pageSize={pagesize}");
             // 3. Assert (Xác nhận kết quả)
             Assert.AreEqual(HttpStatusCode.InternalServerError, (HttpStatusCode)response.Status);
+
+            TestContext.WriteLine($"Response Body: {await response.TextAsync()}");
+        }
+
+        [Test]
+        [TestCase(1,1)]
+        public async Task GetProjectInfos_WithValidParameters_ReturnsSuccess(int pageindex, int pagesize)
+        {
+            // Gửi yêu cầu GET kèm theo query parameter
+            var response = await _context.GetAsync($"/api/projectinfos?pageIndex={pageindex}&pageSize={pagesize}");
+            // 3. Assert (Xác nhận kết quả)
+            Assert.AreEqual(HttpStatusCode.OK, (HttpStatusCode)response.Status);
 
             TestContext.WriteLine($"Response Body: {await response.TextAsync()}");
         }
