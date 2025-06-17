@@ -15,6 +15,8 @@ using Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask;
 using Project.Application.Features.ProjectTasks.Queries.GetProjectTaskById;
 using Project.Application.Features.ProjectTasks.Queries.UpdateProjectTask;
 using Project.Application.Features.ProjectTaskss.Commands.DeleteProjectTask;
+using Project.Application.Features.UserProjects.Commands.AssignUserProject;
+using Project.Application.Features.UserProjects.Commands.UnassignUserProject;
 using Project.Application.Interfaces.CQRS;
 using Project.Application.Interfaces.CQRS.Commands;
 using Project.Application.Interfaces.CQRS.Queries;
@@ -77,6 +79,9 @@ builder.Services.AddScoped<ICommandHandler<DeleteProjectTaskCommand>, DeleteProj
 builder.Services.AddScoped<ICommandHandler<AssignDepartmentProjectCommand, DepartmentProject>, AssignDepartmentProjectCommandHandler>();
 builder.Services.AddScoped<ICommandHandler<UnassignDepartmentProjectCommand>, UnassignDepartmentProjectCommandHandler>();
 
+builder.Services.AddScoped<ICommandHandler<AssignUserProjectCommand, UserProject>, AssignUserProjectCommandHandler>();
+builder.Services.AddScoped<ICommandHandler<UnassignUserProjectCommand>, UnassignUserProjectCommandHandler>();
+
 // Đăng ký các query handler
 builder.Services.AddScoped<IQueryHandler<GetProjectByIdQuery, ProjectInfo>, GetProjectByIdQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetPagingProjectQuery, PageResult<ProjectResponse>>, GetPagingProjectQueryHandler>();
@@ -90,7 +95,12 @@ builder.Services.AddHttpClient<IDepartmentService, DepartmentService>(client =>
 {
     client.BaseAddress = new Uri("https://localhost:7021/swagger/index.html");
 });
+//Đăng ký HttpClient
 builder.Services.AddHttpClient<IAccountService, AccountService>(client =>
+{
+    client.BaseAddress = new Uri("https://authorize-api-dev.lighttail.com/swagger/index.html");
+});
+builder.Services.AddHttpClient<IUserInfoService, UserInfoService>(client =>
 {
     client.BaseAddress = new Uri("https://authorize-api-dev.lighttail.com/swagger/index.html");
 });
