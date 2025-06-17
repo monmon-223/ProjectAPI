@@ -16,13 +16,11 @@ namespace ProjectTest
             _playwright = await Playwright.CreateAsync();
             _context = await _playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
             {
-                BaseURL = "https://localhost:7090", // Đảm bảo URL này khớp với API của bạn (HTTP/HTTPS)
-                IgnoreHTTPSErrors = true, // Cần thiết nếu dùng HTTPS với chứng chỉ tự ký
+                BaseURL = "https://localhost:7090", 
+                IgnoreHTTPSErrors = true, 
                 ExtraHTTPHeaders = new Dictionary<string, string>
                 {
                     { "Accept", "application/json" }
-                    // Thêm Authorization header nếu API yêu cầu xác thực
-                    // { "Authorization", "Bearer YOUR_ACCESS_TOKEN" }
                 }
             });
         }
