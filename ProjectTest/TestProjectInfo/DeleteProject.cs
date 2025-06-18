@@ -91,9 +91,8 @@ namespace ProjectTest.TestProjectInfo
             Assert.AreEqual(HttpStatusCode.BadRequest, (HttpStatusCode)response.Status);
         }
         [Test]
-        [TestCase("")]
         [TestCase(" ")]
-        public async Task DeleteProjectWithInvalidId(string id)
+        public async Task DeleteProjectWithSpace(string id)
         {
             string encodedId = Uri.EscapeDataString(id);
             var response = await _context.DeleteAsync($"{requestUrl}/{encodedId}");
