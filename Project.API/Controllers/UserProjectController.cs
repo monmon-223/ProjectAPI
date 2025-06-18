@@ -28,10 +28,10 @@ namespace Project.API.Controllers
         [HttpPost("{ProjectId}/{UserId}")]
         public async Task<IActionResult> Create(string ProjectId, string UserId)
         {
-            AssignUserProjectCommand command = new() 
-            { 
-                ProjectId = ProjectId, 
-                UserId = UserId 
+            AssignUserProjectCommand command = new()
+            {
+                ProjectId = ProjectId,
+                UserId = UserId
             };
             UserProject userproject = await _dispatcher.DispatchAsync<AssignUserProjectCommand, UserProject>(command);
             return this.OkResponse(userproject, MessageConstants.SuccessCreate);
@@ -40,7 +40,7 @@ namespace Project.API.Controllers
         [HttpDelete("{ProjectId}/{UserId}")]
         public async Task<IActionResult> Delete(string ProjectId, string UserId)
         {
-            UnassignUserProjectCommand command = new() 
+            UnassignUserProjectCommand command = new()
             {
                 ProjectId = ProjectId,
                 UserId = UserId

@@ -1,14 +1,14 @@
 ﻿using Microsoft.Playwright;
 using System.Net;
 
-namespace ProjectTest
+namespace ProjectTest.TestProjectInfo
 {
     [TestFixture]
-    public class Tests
+    public class GetProject
     {
         private IPlaywright _playwright;
         private IAPIRequestContext _context;
-
+        private string baseUrl = "https://localhost:7090";
 
         [OneTimeSetUp]
         public async Task Setup()
@@ -16,12 +16,9 @@ namespace ProjectTest
             _playwright = await Playwright.CreateAsync();
             _context = await _playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
             {
-                BaseURL = "https://localhost:7090", 
-                IgnoreHTTPSErrors = true, 
-                ExtraHTTPHeaders = new Dictionary<string, string>
-                {
-                    { "Accept", "application/json" }
-                }
+                BaseURL = baseUrl,
+                IgnoreHTTPSErrors = true,
+
             });
         }
 
@@ -51,19 +48,19 @@ namespace ProjectTest
             TestContext.WriteLine($"Response Body: {await response.TextAsync()}");
         }
         [Test]
-        [TestCase(0,10)]
+        [TestCase(0, 10)]
         public async Task GetProjectInfos_WithZeroPageIndex(int pageindex, int pagesize)
         {
             // Gửi yêu cầu GET kèm theo query parameter
             var response = await _context.GetAsync($"/api/projectinfos?pageIndex={pageindex}&pageSize={pagesize}");
             // 3. Assert (Xác nhận kết quả)
-            Assert.AreEqual(HttpStatusCode.InternalServerError,(HttpStatusCode) response.Status);
+            Assert.AreEqual(HttpStatusCode.InternalServerError, (HttpStatusCode)response.Status);
 
             TestContext.WriteLine($"Response Body: {await response.TextAsync()}");
         }
 
         [Test]
-        [TestCase(1,0)]
+        [TestCase(1, 0)]
         public async Task GetProjectInfos_WithZeroPageSize(int pageindex, int pagesize)
         {
             // Gửi yêu cầu GET kèm theo query parameter
@@ -75,7 +72,7 @@ namespace ProjectTest
         }
 
         [Test]
-        [TestCase(-1,-1)]
+        [TestCase(-1, -1)]
         public async Task GetProjectInfos_WithNegativePageIndex(int pageindex, int pagesize)
         {
             // Gửi yêu cầu GET kèm theo query parameter
@@ -87,7 +84,7 @@ namespace ProjectTest
         }
 
         [Test]
-        [TestCase(1,1)]
+        [TestCase(1, 1)]
         public async Task GetProjectInfos_WithValidParameters_ReturnsSuccess(int pageindex, int pagesize)
         {
             // Gửi yêu cầu GET kèm theo query parameter

@@ -19,14 +19,14 @@ namespace Project.API.Controllers
         }
         // POST : api/departmentproject
         [HttpPost("{DepartmentId}/{ProjectInfoId}")]
-        public async Task<IActionResult> Create(string DepartmentId,string ProjectInfoId)
+        public async Task<IActionResult> Create(string DepartmentId, string ProjectInfoId)
         {
             AssignDepartmentProjectCommand command = new()
             {
                 DepartmentId = DepartmentId,
                 ProjectId = ProjectInfoId
             };
-            Console.WriteLine("DEPARTMENT ID IN CONTROLLER: "+DepartmentId);
+            Console.WriteLine("DEPARTMENT ID IN CONTROLLER: " + DepartmentId);
             DepartmentProject departmentProject = await _dispatcher.DispatchAsync<AssignDepartmentProjectCommand, DepartmentProject>(command);
             return this.OkResponse(departmentProject, MessageConstants.SuccessCreate);
         }

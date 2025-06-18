@@ -22,9 +22,9 @@ namespace Project.Application.Features.UserProjects.Commands.AssignUserProject
         {
             //Check projectid có tồn tại không
             ProjectInfo? projectInfo = await _unitOfWork.GetRepository<ProjectInfo>().GetByIdAsync(command.ProjectId);
-            if(projectInfo == null)
+            if (projectInfo == null)
             {
-                throw new BadRequestException("Project Info: "+MessageConstants.NotFound);
+                throw new BadRequestException("Project Info: " + MessageConstants.NotFound);
             }
 
             //Check userinfoid có tồn tại không
