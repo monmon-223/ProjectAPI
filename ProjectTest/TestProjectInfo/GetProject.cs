@@ -9,7 +9,7 @@ namespace ProjectTest.TestProjectInfo
         private IPlaywright _playwright;
         private IAPIRequestContext _context;
         private string baseUrl = "https://localhost:7090";
-
+        private string requestUrl = "/api/projectinfos";
         [OneTimeSetUp]
         public async Task Setup()
         {
@@ -37,10 +37,10 @@ namespace ProjectTest.TestProjectInfo
         }
 
         [Test]
-        public async Task GetProjectInfos_WithDefaultParameters_ReturnsSuccessAndData()
+        public async Task GetProjectInfos_WithDefaultParameters()
         {
             // Gửi yêu cầu GET không kèm query parameter để sử dụng giá trị mặc định của API
-            var response = await _context.GetAsync("/api/projectinfos");
+            var response = await _context.GetAsync(requestUrl);
 
             // 3. Assert (Xác nhận kết quả)
             Assert.AreEqual(HttpStatusCode.OK, (HttpStatusCode)response.Status);
@@ -52,7 +52,7 @@ namespace ProjectTest.TestProjectInfo
         public async Task GetProjectInfos_WithZeroPageIndex(int pageindex, int pagesize)
         {
             // Gửi yêu cầu GET kèm theo query parameter
-            var response = await _context.GetAsync($"/api/projectinfos?pageIndex={pageindex}&pageSize={pagesize}");
+            var response = await _context.GetAsync($"{requestUrl}?pageIndex={pageindex}&pageSize={pagesize}");
             // 3. Assert (Xác nhận kết quả)
             Assert.AreEqual(HttpStatusCode.InternalServerError, (HttpStatusCode)response.Status);
 
@@ -64,7 +64,7 @@ namespace ProjectTest.TestProjectInfo
         public async Task GetProjectInfos_WithZeroPageSize(int pageindex, int pagesize)
         {
             // Gửi yêu cầu GET kèm theo query parameter
-            var response = await _context.GetAsync($"/api/projectinfos?pageIndex={pageindex}&pageSize={pagesize}");
+            var response = await _context.GetAsync($"{requestUrl}?pageIndex={pageindex}&pageSize={pagesize}");
             // 3. Assert (Xác nhận kết quả)
             Assert.AreEqual(HttpStatusCode.OK, (HttpStatusCode)response.Status);
 
@@ -73,10 +73,10 @@ namespace ProjectTest.TestProjectInfo
 
         [Test]
         [TestCase(-1, -1)]
-        public async Task GetProjectInfos_WithNegativePageIndex(int pageindex, int pagesize)
+        public async Task GetProjectInfos_WithNegative(int pageindex, int pagesize)
         {
             // Gửi yêu cầu GET kèm theo query parameter
-            var response = await _context.GetAsync($"/api/projectinfos?pageIndex={pageindex}&pageSize={pagesize}");
+            var response = await _context.GetAsync($"{requestUrl}?pageIndex={pageindex}&pageSize={pagesize}");
             // 3. Assert (Xác nhận kết quả)
             Assert.AreEqual(HttpStatusCode.InternalServerError, (HttpStatusCode)response.Status);
 
@@ -85,10 +85,10 @@ namespace ProjectTest.TestProjectInfo
 
         [Test]
         [TestCase(1, 1)]
-        public async Task GetProjectInfos_WithValidParameters_ReturnsSuccess(int pageindex, int pagesize)
+        public async Task GetProjectInfos_WithValidParameters(int pageindex, int pagesize)
         {
             // Gửi yêu cầu GET kèm theo query parameter
-            var response = await _context.GetAsync($"/api/projectinfos?pageIndex={pageindex}&pageSize={pagesize}");
+            var response = await _context.GetAsync($"{requestUrl}?pageIndex={pageindex}&pageSize={pagesize}");
             // 3. Assert (Xác nhận kết quả)
             Assert.AreEqual(HttpStatusCode.OK, (HttpStatusCode)response.Status);
 

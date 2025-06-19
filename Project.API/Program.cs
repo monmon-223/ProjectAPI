@@ -31,6 +31,7 @@ using Project.Infrastructure.Persistence.Database;
 using Project.Infratructure.Persistence.Database;
 using Project.Infratructure.Persistence.Repositories;
 using Project.Infratructure.UOW;
+using System.Reflection;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -59,7 +60,12 @@ builder.Services.AddDbContext<DatabaseContext>(options =>
 builder.Services.AddTransient<DatabaseSeeder>();
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    c.IncludeXmlComments(xmlPath);
+});
 
 // Đăng ký các repository
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

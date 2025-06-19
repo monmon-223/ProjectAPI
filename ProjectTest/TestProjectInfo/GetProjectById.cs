@@ -9,6 +9,7 @@ namespace ProjectTest.TestProjectInfo
         private IPlaywright _playwright;
         private IAPIRequestContext _context;
         private string baseUrl = "https://localhost:7090";
+        private string requestUrl = "/api/projectinfos";
 
         [OneTimeSetUp]
         public async Task Setup()
@@ -41,7 +42,7 @@ namespace ProjectTest.TestProjectInfo
         public async Task GetProjectWithValidValue(string Id)
         {
             // gửi yêu cầu GET với id
-            var response = await _context.GetAsync($"/api/projectinfos/{Id}");
+            var response = await _context.GetAsync($"{requestUrl}/{Id}");
             Assert.AreEqual(HttpStatusCode.OK, (HttpStatusCode)response.Status);
             TestContext.WriteLine($"Response Body: {await response.TextAsync()}");
         }
@@ -50,10 +51,10 @@ namespace ProjectTest.TestProjectInfo
         [TestCase("abcd1234")]
         public async Task GetProjectWithNonExistentId(string Id)
         {
-            string requestUrl = $"/api/projectinfos/{Id}";
-            TestContext.WriteLine($"Request URL being sent: {requestUrl}");
+  
+            TestContext.WriteLine($"Request URL being sent: {requestUrl}/{Id}");
             // gửi yêu cầu GET với id
-            var response = await _context.GetAsync(requestUrl);
+            var response = await _context.GetAsync($"{requestUrl}/{Id}");
             // 
             Assert.AreEqual(HttpStatusCode.BadRequest, (HttpStatusCode)response.Status);
             TestContext.WriteLine($"Response Body: {await response.TextAsync()}");
@@ -65,10 +66,9 @@ namespace ProjectTest.TestProjectInfo
         {
             // mã hóa Id đảm bảo playwright gửi nó như swagger ui
             string encodedId = Uri.EscapeDataString(Id);
-            string requestUrl = $"/api/projectinfos/{encodedId}";
             TestContext.WriteLine(requestUrl);
             // gửi yêu cầu Get
-            var response = await _context.GetAsync(requestUrl);
+            var response = await _context.GetAsync($"{requestUrl}/{encodedId}");
             Assert.AreEqual(HttpStatusCode.BadRequest, (HttpStatusCode)response.Status);
         }
 

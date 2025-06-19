@@ -17,6 +17,9 @@ namespace Project.API.Controllers
         {
             _dispatcher = dispatcher;
         }
+        /// <summary>
+        /// Tạo một DepartmentProject mới với DepartmentId và ProjectId  
+        /// </summary>
         // POST : api/departmentproject
         [HttpPost("{DepartmentId}/{ProjectInfoId}")]
         public async Task<IActionResult> Create(string DepartmentId, string ProjectInfoId)
@@ -30,6 +33,9 @@ namespace Project.API.Controllers
             DepartmentProject departmentProject = await _dispatcher.DispatchAsync<AssignDepartmentProjectCommand, DepartmentProject>(command);
             return this.OkResponse(departmentProject, MessageConstants.SuccessCreate);
         }
+        /// <summary>
+        /// Xóa một DepartmentProject mới với DepartmentId và ProjectId  
+        /// </summary>
         // DELETE: api/departmentproject/{id}
         [HttpDelete("{DepartmentId}/{ProjectInfoId}")]
         public async Task<IActionResult> Delete(string DepartmentId, string ProjectInfoId)
