@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Project.API.Extensions;
 using Project.Application.Common;
 using Project.Application.Exceptions;
 using Project.Application.Features.ProjectTasks.Commands.CreateProjectTask;
 using Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask;
 using Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask;
+using Project.Application.Features.ProjectTasks.Queries.GetProjectTasksByUserId;
+using Project.Application.Features.ProjectTasks.Queries.GetTasksByProjectId;
 using Project.Application.Features.ProjectTasks.Queries.UpdateProjectTask;
 using Project.Application.Features.ProjectTaskss.Commands.DeleteProjectTask;
 using Project.Application.Interfaces.CQRS;
@@ -178,5 +181,70 @@ namespace Project.API.Controllers
             await _dispatcher.DispatchAsync(new DeleteProjectTaskCommand { Id = id });
             return NoContent();
         }
+        /// <summary>
+        /// Retrieves a paginated list of project tasks associated with the current user.
+        /// </summary>
+        /// <remarks>This endpoint is restricted to users with the "Admin" or "Representative" roles. The
+        /// tasks are filtered based on the current user's context.</remarks>
+        /// <param name="pageIndex">The index of the page to retrieve. Must be 1 or greater. Defaults to 1.</param>
+        /// <param name="pageSize">The number of tasks to include in each page. Must be 1 or greater. Defaults to 10.</param>
+        /// <param name="sortColumn">The name of the column by which to sort the tasks. Defaults to "createdAt".</param>
+        /// <param name="sortDirection">The direction of the sort. Must be either <see langword="asc"/> for ascending or <see langword="desc"/> for
+        /// descending. Defaults to <see langword="asc"/>.</param>
+        /// <returns>An <see cref="IActionResult"/> containing a paginated list of project tasks in the form of a <see
+        /// cref="PageResult{T}"/> object, where <c>T</c> is <see cref="ProjectTaskResponse"/>. Returns an empty list if
+        /// no tasks are found.</returns>
+        [HttpGet("user")]
+        [Authorize(Roles = "Admin,Reprensentative")]
+        public async Task<IActionResult> GetTasksByUserId([FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10,
+    [FromQuery] string? sortColumn = "createdAt", [FromQuery] string? sortDirection = "asc")
+        {
+            GetPagingProjectTasksByUserIdQuery query = new GetPagingProjectTasksByUserIdQuery
+            {
+                Index = pageIndex,
+                PageSize = pageSize,
+                SortColumn = sortColumn,
+                SortDirection = sortDirection
+            };
+            PageResult<ProjectTaskResponse> projectTasks = await _dispatcher.DispatchQueryAsync<GetPagingProjectTasksByUserIdQuery, PageResult<ProjectTaskResponse>>(query);
+            return this.OkResponse(projectTasks, MessageConstants.SuccessGet);
+        }
+
+        /// <summary>
+        /// Retrieves a paginated list of tasks associated with a specific project.
+        /// </summary>
+        /// <remarks>This method is accessible only to users with the "Admin" or "Representative" roles.
+        /// The response includes tasks sorted and paginated based on the provided parameters.</remarks>
+        /// <param name="projectId">The unique identifier of the project for which tasks are to be retrieved. This parameter is required and
+        /// cannot be null or empty.</param>
+        /// <param name="pageIndex">The index of the page to retrieve. Defaults to 1 if not specified. Must be a positive integer.</param>
+        /// <param name="pageSize">The number of tasks to include in each page. Defaults to 10 if not specified. Must be a positive integer.</param>
+        /// <param name="sortColumn">The name of the column by which to sort the tasks. Defaults to "createdAt" if not specified.</param>
+        /// <param name="sortDirection">The direction of the sort operation. Acceptable values are "asc" for ascending or "desc" for descending.
+        /// Defaults to "asc" if not specified.</param>
+        /// <returns>An <see cref="IActionResult"/> containing a paginated list of tasks for the specified project, along with a
+        /// success message.</returns>
+        /// <exception cref="ArgumentException">Thrown if <paramref name="projectId"/> is null or empty.</exception>
+        [HttpGet("task")]
+        [Authorize(Roles = "Admin,Reprensentative")]
+        public async Task<IActionResult> GetTasksByProjectId([FromQuery] string projectId, [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10,
+            [FromQuery] string? sortColumn = "createdAt", [FromQuery] string? sortDirection = "asc")
+        {
+            if (string.IsNullOrEmpty(projectId))
+                throw new ArgumentException("ProjectId is required.", nameof(projectId));
+
+            GetTasksByProjectIdQuery query = new GetTasksByProjectIdQuery
+            {
+                ProjectId = projectId,
+                Index = pageIndex,
+                PageSize = pageSize,
+                SortColumn = sortColumn,
+                SortDirection = sortDirection
+            };
+            PageResult<ProjectTaskResponse> tasks = await _dispatcher.DispatchQueryAsync<GetTasksByProjectIdQuery, PageResult<ProjectTaskResponse>>(query);
+            return this.OkResponse(tasks, MessageConstants.SuccessGet);
+        }
     }
+
 }
+

@@ -8,6 +8,9 @@ using Project.Application.Features.Projects.Commands.UpdateProject;
 using Project.Application.Features.Projects.Queries.GetByIdProject;
 using Project.Application.Features.Projects.Queries.GetPagingOwnerProject;
 using Project.Application.Features.Projects.Queries.GetPagingProject;
+using Project.Application.Features.Projects.Queries.GetPagingProjectsByUserId;
+using Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask;
+using Project.Application.Features.ProjectTasks.Queries.GetProjectTasksByUserId;
 using Project.Application.Interfaces.CQRS;
 using Project.Domain.Common.Constants;
 using Project.Domain.Entities;
@@ -99,7 +102,7 @@ namespace Project.API.Controllers
             [FromQuery] string? sortColumn = null,
             [FromQuery] string? sortDirection = "asc")
         {
-            GetPagingOwnerProjectQuery query = new ()
+            GetPagingOwnerProjectQuery query = new()
             {
                 Index = pageIndex,
                 PageSize = pageSize,
@@ -122,5 +125,33 @@ namespace Project.API.Controllers
             ProjectInfo project = await _dispatcher.DispatchQueryAsync<GetProjectByIdQuery, ProjectInfo>(query);
             return this.OkResponse(project, MessageConstants.SuccessGet);
         }
+        /// <summary>
+        /// Retrieves a paginated list of projects associated with the current authenticated user.
+        /// </summary>
+        /// <remarks>
+        /// This method fetches projects linked to the user identified by the authentication token, with optional pagination and sorting.
+        /// </remarks>
+        /// <param name="pageIndex">The zero-based index of the page to retrieve. Defaults to 1.</param>
+        /// <param name="pageSize">The number of items to include in each page. Defaults to 10.</param>
+        /// <param name="sortColumn">The column to sort by (e.g., 'name', 'dueDate', 'description', 'expireDate'). Defaults to 'createdAt'.</param>
+        /// <param name="sortDirection">The sort direction ('asc' or 'desc'). Defaults to 'asc'.</param>
+        /// <returns>An <see cref="IActionResult"/> containing a paginated result of projects and a success message.</returns>
+        /// <exception cref="UnauthorizedAccessException">Thrown if the user is not authenticated.</exception>
+        [HttpGet("user")]
+        [Authorize(Roles = "Admin,Reprensentative")]
+        public async Task<IActionResult> GetProjectByUser([FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10,
+            [FromQuery] string? sortColumn = "createdAt", [FromQuery] string? sortDirection = "asc")
+        {
+            GetProjectByUserQuery query = new GetProjectByUserQuery
+            {
+                Index = pageIndex,
+                PageSize = pageSize,
+                SortColumn = sortColumn,
+                SortDirection = sortDirection
+            };
+            PageResult<ProjectOwnerResponse> projects = await _dispatcher.DispatchQueryAsync<GetProjectByUserQuery, PageResult<ProjectOwnerResponse>>(query);
+            return this.OkResponse(projects, MessageConstants.SuccessGet);
+        }
+
     }
 }
