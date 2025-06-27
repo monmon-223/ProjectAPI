@@ -13,5 +13,6 @@
         public const string DuplicateRecord = "A record with the same key already exists.";
         public const string ValidationFailed = "Data validation failed.";
         public const string OperationFailed = "The operation could not be completed.";
+        public const string NoPermissionCompany = "You don't have permission to interact with this company";
     }
 }

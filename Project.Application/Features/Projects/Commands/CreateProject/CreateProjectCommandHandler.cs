@@ -1,18 +1,23 @@
 ﻿using Project.Application.Exceptions;
 using Project.Application.Exceptions.Validator;
 using Project.Application.Interfaces.CQRS.Commands;
+using Project.Application.Interfaces.Service;
 using Project.Application.Interfaces.UnitOfWork;
+using Project.Domain.Common.Constants;
 using Project.Domain.Entities;
+using Shared.Helper;
 
 namespace Project.Application.Features.Projects.Commands.CreateProject
 {
     public class CreateProjectCommandHandler : ICommandHandler<CreateProjectCommand, ProjectInfo>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public CreateProjectCommandHandler(IUnitOfWork unitOfWork)
+        public CreateProjectCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
         /// <summary>
         /// Xử lý yêu cầu tạo một dự án mới trong hệ thống
@@ -33,8 +38,9 @@ namespace Project.Application.Features.Projects.Commands.CreateProject
             IEnumerable<ProjectInfo> allMatchingProject = await _unitOfWork.GetRepository<ProjectInfo>().FindAsync(p => p.Name == command.Name);
             if (allMatchingProject.Any())
             {
-                throw new BadRequestException($"Dự án với tên '{command.Name}' đã tồn tại.");
+                throw new BadRequestException("Project Name: " + MessageConstants.DuplicateRecord);
             }
+
             // create project
             ProjectInfo project = new()
             {
@@ -42,7 +48,8 @@ namespace Project.Application.Features.Projects.Commands.CreateProject
                 DueDate = command.DueDate,
                 Description = command.Description,
                 ExpireDate = command.ExpireDate,
-                CreatedAt = DateTimeOffset.UtcNow,
+                CreatedAt = TimeHelper.GetUtcNow(),
+                CreatedBy = _currentUser.UserId
             };
             await _unitOfWork.GetRepository<ProjectInfo>().AddAsync(project);
             await _unitOfWork.SaveAsync();

@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Project.API.Extensions;
 using Project.Application.Common;
 using Project.Application.Features.Projects.Commands.CreateProject;
 using Project.Application.Features.Projects.Commands.DeleteProject;
 using Project.Application.Features.Projects.Commands.UpdateProject;
 using Project.Application.Features.Projects.Queries.GetByIdProject;
+using Project.Application.Features.Projects.Queries.GetPagingOwnerProject;
 using Project.Application.Features.Projects.Queries.GetPagingProject;
 using Project.Application.Interfaces.CQRS;
 using Project.Domain.Common.Constants;
@@ -22,9 +24,10 @@ namespace Project.API.Controllers
             _dispatcher = dispatcher;
         }
         /// <summary>
-        /// Tạo mới Project
+        /// REPRESENTATIVE: Tạo mới Project
         /// </summary>
         // POST : api/project
+        [Authorize(Roles = "Representative")]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateProjectCommand command)
         {
@@ -32,9 +35,10 @@ namespace Project.API.Controllers
             return this.OkResponse(project, MessageConstants.SuccessCreate);
         }
         /// <summary>
-        /// Cập nhật thông tin Project
+        /// REPRESENTATIVE: Cập nhật thông tin Project
         /// </summary>
         // PUT : api/project/{id}
+        [Authorize(Roles = "Representative")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(string id, [FromBody] UpdateProjectRequest request)
         {
@@ -50,9 +54,10 @@ namespace Project.API.Controllers
             return this.OkResponse(project, MessageConstants.SuccessUpdate);
         }
         /// <summary>
-        /// Xóa Project với Id
+        /// REPRESENTATIVE: Xóa Project với Id
         /// </summary>
         // DELETE: api/project/{id}
+        [Authorize(Roles = "Representative")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id)
         {
@@ -60,24 +65,56 @@ namespace Project.API.Controllers
             return NoContent();
         }
         /// <summary>
-        /// Lấy danh sách các Project
+        /// ADMIN: Lấy danh sách các Project
         /// </summary>
-        // GETALL: api/project
-        [HttpGet]
-        public async Task<IActionResult> GetPagingTeam([FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
+        // GETALL: api/project/admin
+        [Authorize(Roles = "Admin")]
+        [HttpGet("admin")]
+        public async Task<IActionResult> GetPagingTeam(
+            [FromQuery] int pageIndex = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string? sortColumn = null,
+            [FromQuery] string? sortDirection = "asc")
         {
             GetPagingProjectQuery query = new GetPagingProjectQuery()
             {
                 Index = pageIndex,
-                PageSize = pageSize
+                PageSize = pageSize,
+                SortColumn = sortColumn,
+                SortDirection = sortDirection
             };
             PageResult<ProjectResponse> result = await _dispatcher.DispatchQueryAsync<GetPagingProjectQuery, PageResult<ProjectResponse>>(query);
             return this.OkResponse(result, MessageConstants.SuccessGet);
         }
+
         /// <summary>
-        /// Lấy Project với Id
+        /// REPRESENTATIVE: Lấy danh sách các Project
+        /// </summary>
+        // GETALL: api/project
+        [Authorize(Roles = "Representative")]
+        [HttpGet]
+        public async Task<IActionResult> GetPagingOwnerTeam(
+            [FromQuery] int pageIndex = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string? sortColumn = null,
+            [FromQuery] string? sortDirection = "asc")
+        {
+            GetPagingOwnerProjectQuery query = new ()
+            {
+                Index = pageIndex,
+                PageSize = pageSize,
+                SortColumn = sortColumn,
+                SortDirection = sortDirection
+            };
+            PageResult<ProjectOwnerResponse> result = await _dispatcher.DispatchQueryAsync<GetPagingOwnerProjectQuery, PageResult<ProjectOwnerResponse>>(query);
+            return this.OkResponse(result, MessageConstants.SuccessGet);
+        }
+
+        /// <summary>
+        /// ADMIN + REPRESENTATIVE: Lấy Project với Id
         /// </summary>
         // GET: api/project/{id}
+        [Authorize(Roles = "Admin,Reprensentative")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(string id)
         {

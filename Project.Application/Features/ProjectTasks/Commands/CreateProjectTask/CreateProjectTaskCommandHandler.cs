@@ -36,19 +36,20 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
             ProjectTaskValidator.ValidateCreateProjectTask(command);
 
             // Validate toàn bộ command
-            IEnumerable<ProjectTask> existingProjectTask = await _unitOfWork.GetRepository<ProjectTask>().FindAsync(p => p.Name == command.Name);
-            if (existingProjectTask.Any())
-                throw new BadRequestException($"ProjectTask với Name {command.Name} đã tồn tại.");
 
-            bool isExist = await _accountService.IsAccountExistAsync(command.UserId);
-            if (!isExist)
-                throw new BadRequestException("Represent Id: " + MessageConstants.NotFound);
-
-            if (!string.IsNullOrWhiteSpace(command.ProjectId))
+            //có thể tạo trước mà ko cần gán userId
+            if (!string.IsNullOrEmpty(command.UserId) || !string.IsNullOrWhiteSpace(command.UserId))
+            {
+                bool isExist = await _accountService.IsAccountExistAsync(command.UserId);
+                if (!isExist)
+                    throw new BadRequestException("Account Id: " + MessageConstants.NotFound);
+            }
+            
+            if (!string.IsNullOrWhiteSpace(command.ProjectId) || !string.IsNullOrEmpty(command.ProjectId))
             {
                 ProjectInfo? projectId = await _unitOfWork.GetRepository<ProjectInfo>().GetByIdAsync(command.ProjectId);
                 if (projectId == null)
-                    throw new BadRequestException($"Project Id:{MessageConstants.NotFound}");
+                    throw new BadRequestException($"Project Id: {MessageConstants.NotFound}");
             }
 
             // Chuyển đổi DueDate và ExpireDate thành DateTime với Kind.Utc
@@ -64,8 +65,7 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
                 expireDate = DateTime.SpecifyKind(command.ExpireDate.Value, DateTimeKind.Utc);
             }
 
-            ProjectTask projectTask = new()
-            {
+            ProjectTask projectTask = new(){
                 Name = command.Name,
                 Note = command.Note,
                 Status = command.Status ?? "Preparing",

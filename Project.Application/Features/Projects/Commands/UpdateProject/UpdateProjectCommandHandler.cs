@@ -1,19 +1,23 @@
 ﻿using Project.Application.Exceptions;
 using Project.Application.Exceptions.Validator;
 using Project.Application.Interfaces.CQRS.Commands;
+using Project.Application.Interfaces.Service;
 using Project.Application.Interfaces.UnitOfWork;
 using Project.Domain.Common.Constants;
 using Project.Domain.Entities;
+using Shared.Helper;
 
 namespace Project.Application.Features.Projects.Commands.UpdateProject
 {
     public class UpdateProjectCommandHandler : ICommandHandler<UpdateProjectCommand, ProjectInfo>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public UpdateProjectCommandHandler(IUnitOfWork unitOfWork)
+        public UpdateProjectCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
         /// <summary>
         /// Xử lý yêu cầu cập nhật thông tin của một dự án hiện có trong hệ thống
@@ -42,7 +46,7 @@ namespace Project.Application.Features.Projects.Commands.UpdateProject
             existingProject.Description = command.Description;
             existingProject.ExpireDate = command.ExpireDate;
             existingProject.DueDate = command.DueDate;
-            existingProject.UpdatedAt = DateTimeOffset.UtcNow;
+            existingProject.UpdatedAt = TimeHelper.GetUtcNow();
 
             await _unitOfWork.GetRepository<ProjectInfo>().UpdateAsync(existingProject);
             await _unitOfWork.SaveAsync();

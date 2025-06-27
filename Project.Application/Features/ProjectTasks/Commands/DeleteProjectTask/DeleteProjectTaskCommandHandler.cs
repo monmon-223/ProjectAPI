@@ -1,6 +1,8 @@
+using Project.Application.Exceptions;
 using Project.Application.Features.ProjectTaskss.Commands.DeleteProjectTask;
 using Project.Application.Interfaces.CQRS.Commands;
 using Project.Application.Interfaces.UnitOfWork;
+using Project.Domain.Common.Constants;
 using Project.Domain.Entities;
 
 namespace Project.Application.Features.ProjectTasks.Commands.DeleteProjectTask
@@ -23,7 +25,7 @@ namespace Project.Application.Features.ProjectTasks.Commands.DeleteProjectTask
         {
             ProjectTask? projectTask = await _unitOfWork.GetRepository<ProjectTask>().GetByIdAsync(command.Id);
             if (projectTask == null)
-                throw new KeyNotFoundException("Không tìm thấy department");
+                throw new BadRequestException("ProjectTask Id: "+ MessageConstants.NotFound);
 
             _unitOfWork.GetRepository<ProjectTask>().Delete(projectTask);
             await _unitOfWork.SaveAsync();
