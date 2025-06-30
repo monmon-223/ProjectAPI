@@ -44,7 +44,7 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
                 if (!isExist)
                     throw new BadRequestException("Account Id: " + MessageConstants.NotFound);
             }
-            
+
             if (!string.IsNullOrWhiteSpace(command.ProjectId) || !string.IsNullOrEmpty(command.ProjectId))
             {
                 ProjectInfo? projectId = await _unitOfWork.GetRepository<ProjectInfo>().GetByIdAsync(command.ProjectId);
@@ -65,7 +65,8 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
                 expireDate = DateTime.SpecifyKind(command.ExpireDate.Value, DateTimeKind.Utc);
             }
 
-            ProjectTask projectTask = new(){
+            ProjectTask projectTask = new()
+            {
                 Name = command.Name,
                 Note = command.Note,
                 Status = command.Status ?? "Preparing",

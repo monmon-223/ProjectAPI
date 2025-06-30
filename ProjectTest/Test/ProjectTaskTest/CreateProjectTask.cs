@@ -1,15 +1,8 @@
 ﻿using Microsoft.Playwright;
 using ProjectTest.RequestModels;
 using ProjectTest.ResponseModels;
-using Shared.Helper;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace ProjectTest.Test.ProjectTask
 {
@@ -175,7 +168,7 @@ namespace ProjectTest.Test.ProjectTask
                 Status = "Preparing",
                 DueDate = DateTime.Now,
                 ExpireDate = DateTime.Now.AddDays(1),
-              // user id bị bỏ qua 
+                // user id bị bỏ qua 
                 ProjectId = Guid.NewGuid().ToString(),
             };
             string jsonBody = JsonSerializer.Serialize(request);
@@ -203,7 +196,7 @@ namespace ProjectTest.Test.ProjectTask
                 DueDate = DateTime.Now,
                 ExpireDate = DateTime.Now.AddDays(1),
                 UserId = Guid.NewGuid().ToString(),
-               // project id bị bỏ qua 
+                // project id bị bỏ qua 
             };
             string jsonBody = JsonSerializer.Serialize(request);
 
@@ -226,7 +219,7 @@ namespace ProjectTest.Test.ProjectTask
             {
                 Name = "Test" + Guid.NewGuid().ToString(),
                 Note = "Test" + Guid.NewGuid().ToString(),
-               // status bị bỏ qua 
+                // status bị bỏ qua 
                 DueDate = DateTime.Now,
                 ExpireDate = DateTime.Now.AddDays(1),
                 UserId = Guid.NewGuid().ToString(),

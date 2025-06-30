@@ -1,17 +1,9 @@
 ﻿using Microsoft.Playwright;
-using Newtonsoft.Json.Linq;
 using ProjectTest.RequestModels;
 using ProjectTest.ResponseModels;
 using Shared.Helper;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Security.Claims;
-using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Threading.Tasks;
 
 namespace ProjectTest.Test.DepartmentProjectTest
 {
@@ -31,7 +23,7 @@ namespace ProjectTest.Test.DepartmentProjectTest
         public async Task SetUp()
         {
             _playwright = await Playwright.CreateAsync();
-            
+
             _contextProject = await _playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
             {
                 BaseURL = baseUrlProject,
@@ -186,7 +178,7 @@ namespace ProjectTest.Test.DepartmentProjectTest
             // tạo department để test
             DepartmentResponse department = await CreateDepartment();
             TestContext.WriteLine($"Id của department: {department.Id}");
-            
+
             // gửi yêu cầu post
             var response = await _contextProject.PostAsync($"/api/departmentprojects/{department.Id}/{project.Id}", new APIRequestContextOptions
             {

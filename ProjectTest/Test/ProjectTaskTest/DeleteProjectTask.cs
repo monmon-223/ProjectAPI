@@ -1,13 +1,8 @@
 ﻿using Microsoft.Playwright;
 using ProjectTest.RequestModels;
 using ProjectTest.ResponseModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace ProjectTest.Test.ProjectTask
 {
@@ -79,13 +74,13 @@ namespace ProjectTest.Test.ProjectTask
         [Test]
         public async Task DeleteProjectTask_Successfull()
         {
-           ProjectTaskResponse projectTask = await CreateProjectTaskTest();
-           string projectTaskId = projectTask.Id;
-           TestContext.WriteLine($"Đã tạo dự án với ID: {projectTaskId} để test xóa.");
-           var response = await _context.DeleteAsync($"{requestUrl}/{projectTaskId}");
-           TestContext.WriteLine($"Trạng thái phản hồi: {response.Status}");
-           TestContext.WriteLine($"Nội dung phản hồi: {await response.TextAsync()}");
-           Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.NoContent));
+            ProjectTaskResponse projectTask = await CreateProjectTaskTest();
+            string projectTaskId = projectTask.Id;
+            TestContext.WriteLine($"Đã tạo dự án với ID: {projectTaskId} để test xóa.");
+            var response = await _context.DeleteAsync($"{requestUrl}/{projectTaskId}");
+            TestContext.WriteLine($"Trạng thái phản hồi: {response.Status}");
+            TestContext.WriteLine($"Nội dung phản hồi: {await response.TextAsync()}");
+            Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.NoContent));
         }
 
         [Test]

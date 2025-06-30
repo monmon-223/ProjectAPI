@@ -1,16 +1,9 @@
 ﻿using Microsoft.Playwright;
-using Newtonsoft.Json.Linq;
 using ProjectTest.RequestModels;
 using ProjectTest.ResponseModels;
 using Shared.Helper;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Security.Claims;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace ProjectTest.Test.DepartmentProjectTest
 {
@@ -186,7 +179,7 @@ namespace ProjectTest.Test.DepartmentProjectTest
             DepartmentResponse department = await CreateDepartment();
             TestContext.WriteLine($"Id của department: {department.Id}");
             // gửi yêu cầu post
-            var response = await _contextProject.PostAsync(requestUrlProject, new APIRequestContextOptions
+            var response = await _contextProject.PostAsync($"/api/departmentprojects/{department.Id}/{project.Id}", new APIRequestContextOptions
             {
                 Headers = new Dictionary<string, string>()
                 {
@@ -213,8 +206,7 @@ namespace ProjectTest.Test.DepartmentProjectTest
             TestContext.WriteLine($"Nội dung phản hồi API hủy gán: {await unassignResponse.TextAsync()}");
 
             // Xác nhận kết quả của hành động HỦY GÁN
-            Assert.That((HttpStatusCode)unassignResponse.Status, Is.EqualTo(HttpStatusCode.OK)
-                                                 .Or.EqualTo(HttpStatusCode.NoContent));
+            Assert.That((HttpStatusCode)unassignResponse.Status, Is.EqualTo(HttpStatusCode.NoContent));
 
             // Xóa Claim và Screen sau khi test
             await DeleteProject(project.Id);
@@ -231,7 +223,7 @@ namespace ProjectTest.Test.DepartmentProjectTest
             string departmentId = "nonexistdepartmentid";
             TestContext.WriteLine($"Id của department: {departmentId}");
             // gửi yêu cầu post
-            var response = await _contextOrganization.DeleteAsync(requestUrlOrganization, new APIRequestContextOptions
+            var response = await _contextProject.DeleteAsync($"/api/departmentprojects/{departmentId}/{project.Id}", new APIRequestContextOptions
             {
                 Headers = new Dictionary<string, string>()
                 {
@@ -258,9 +250,9 @@ namespace ProjectTest.Test.DepartmentProjectTest
             DepartmentResponse department = await CreateDepartment();
             TestContext.WriteLine($"Id của department: {department.Id}");
             // gửi yêu cầu post
-            var response = await _contextProject.DeleteAsync(requestUrlProject, new APIRequestContextOptions
+            var response = await _contextProject.DeleteAsync($"/api/departmentprojects/{department.Id}/{projectId}", new APIRequestContextOptions
             {
-               Headers = new Dictionary<string, string>()
+                Headers = new Dictionary<string, string>()
                 {
                     { "Content-Type", "application/json" },
                     { "Authorization", $"Bearer {token}" }
@@ -274,6 +266,62 @@ namespace ProjectTest.Test.DepartmentProjectTest
             // dọn dẹp 
             DeleteDepartment(department.Id);
         }
+        [Test]
+        public async Task UnassignDepartmentProject_AlreadyUnassigned()
+        {
+            // tạo project để test
+            ProjectResponse project = await CreateProject();
+            TestContext.WriteLine($"Id của project: {project.Id}");
+            // tạo department để test
+            DepartmentResponse department = await CreateDepartment();
+            TestContext.WriteLine($"Id của department: {department.Id}");
+            // gửi yêu cầu post
+            var response = await _contextProject.PostAsync($"/api/departmentprojects/{department.Id}/{project.Id}", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>()
+                {
+                    { "Content-Type", "application/json" },
+                    { "Authorization", $"Bearer {token}" }
+                },
+            });
+            TestContext.WriteLine($"Trạng thái phản hồi: {response.Status}");
+            TestContext.WriteLine($"Nội dung phản hồi: {await response.TextAsync()}");
 
+            // Xác nhận kết quả
+            Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.OK));
+            // gửi yêu cầu Delete
+            TestContext.WriteLine($"Đang thực hiện hủy gán");
+            var fristunassignResponse = await _contextProject.DeleteAsync($"/api/departmentprojects/{department.Id}/{project.Id}", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>()
+                {
+                    { "Content-Type", "application/json" },
+                    { "Authorization", $"Bearer {token}" }
+                },
+            });
+            TestContext.WriteLine($"Trạng thái phản hồi API hủy gán: {fristunassignResponse.Status}");
+            TestContext.WriteLine($"Nội dung phản hồi API hủy gán: {await fristunassignResponse.TextAsync()}");
+
+            // Xác nhận kết quả của hành động HỦY GÁN
+            Assert.That((HttpStatusCode)fristunassignResponse.Status, Is.EqualTo(HttpStatusCode.NoContent));
+            // gửi yêu cầu hủy gán lần 2
+            TestContext.WriteLine($"Đang thực hiện hủy gán lần 2");
+            var secondunassignResponse = await _contextProject.DeleteAsync($"/api/departmentprojects/{department.Id}/{project.Id}", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>()
+                {
+                    { "Content-Type", "application/json" },
+                    { "Authorization", $"Bearer {token}" }
+                },
+            });
+            TestContext.WriteLine($"Trạng thái phản hồi API hủy gán: {secondunassignResponse.Status}");
+            TestContext.WriteLine($"Nội dung phản hồi API hủy gán: {await secondunassignResponse.TextAsync()}");
+
+            // Xác nhận kết quả của hành động HỦY GÁN
+            Assert.That((HttpStatusCode)secondunassignResponse.Status, Is.EqualTo(HttpStatusCode.BadRequest));
+            // Xóa Claim và Screen sau khi test
+            await DeleteProject(project.Id);
+            await DeleteDepartment(department.Id);
+        }
     }
 }

@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Project.Application.Features.ProjectByDepartment.Queries;
 using Project.Application.Interfaces.CQRS;
 using Project.Domain.Entities;

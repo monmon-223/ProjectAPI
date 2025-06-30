@@ -76,7 +76,7 @@ namespace ProjectTest.Test.TestProjectInfo
             Assert.NotNull(createdProject, "Đối tượng dự án được tạo là null sau deserialize.");
             return createdProject.Data;
         }
-       
+
         [Test]
         public async Task DeleteProjectWithValidId()
         {

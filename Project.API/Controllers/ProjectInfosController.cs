@@ -99,7 +99,7 @@ namespace Project.API.Controllers
             [FromQuery] string? sortColumn = null,
             [FromQuery] string? sortDirection = "asc")
         {
-            GetPagingOwnerProjectQuery query = new ()
+            GetPagingOwnerProjectQuery query = new()
             {
                 Index = pageIndex,
                 PageSize = pageSize,
