@@ -13,11 +13,15 @@ using Project.Application.Features.Projects.Commands.UpdateProject;
 using Project.Application.Features.Projects.Queries.GetByIdProject;
 using Project.Application.Features.Projects.Queries.GetPagingOwnerProject;
 using Project.Application.Features.Projects.Queries.GetPagingProject;
+using Project.Application.Features.Projects.Queries.GetPagingProjectsByUserId;
+using Project.Application.Features.Projects.Queries.GetProjectByUser;
 using Project.Application.Features.ProjectTasks.Commands.CreateProjectTask;
 using Project.Application.Features.ProjectTasks.Commands.DeleteProjectTask;
 using Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask;
 using Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask;
 using Project.Application.Features.ProjectTasks.Queries.GetProjectTaskById;
+using Project.Application.Features.ProjectTasks.Queries.GetProjectTasksByUserId;
+using Project.Application.Features.ProjectTasks.Queries.GetTasksByProjectId;
 using Project.Application.Features.ProjectTasks.Queries.UpdateProjectTask;
 using Project.Application.Features.ProjectTaskss.Commands.DeleteProjectTask;
 using Project.Application.Features.UserProjects.Commands.AssignUserProject;
@@ -135,9 +139,11 @@ builder.Services.AddScoped<IQueryHandler<GetPagingOwnerProjectQuery, PageResult<
 builder.Services.AddScoped<IQueryHandler<GetPagingProjectQuery, PageResult<ProjectResponse>>, GetPagingProjectQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetProjectByDepartmentQuery, List<ProjectInfo>>, GetProjectByDepartmentQueryHandler>();
 
+builder.Services.AddScoped<IQueryHandler<GetProjectByUserQuery, PageResult<ProjectOwnerResponse>>, GetProjectByUserQueryHandler>();
+builder.Services.AddScoped<IQueryHandler<GetTasksByProjectIdQuery, PageResult<ProjectTaskResponse>>, GetTasksByProjectIdQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetProjectTaskByIdQuery, ProjectTask>, GetProjectTaskByIdQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetPagingProjectTaskQuery, PageResult<ProjectTaskResponse>>, GetPagingProjectTaskQueryHandler>();
-
+builder.Services.AddScoped<IQueryHandler<GetPagingProjectTasksByUserIdQuery, PageResult<ProjectTaskResponse>>, GetPagingProjectTasksByUserIdQueryHandler>();
 //Đăng ký lấy thông tin từ token
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
