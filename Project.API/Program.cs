@@ -150,7 +150,7 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddHttpClient<IDepartmentService, DepartmentService>(client =>
 {
-    client.BaseAddress = new Uri("https://localhost:7021/swagger/index.html");
+    client.BaseAddress = new Uri("https://organization-api-dev.lighttail.com/swagger/index.html");
 });
 //Đăng ký HttpClient
 builder.Services.AddHttpClient<IAccountService, AccountService>(client =>
