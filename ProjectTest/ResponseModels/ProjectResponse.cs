@@ -1,9 +1,12 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace ProjectTest.Dto
+namespace ProjectTest.ResponseModels
 {
-    public class ProjectRequest
+    public class ProjectResponse
     {
+        [JsonPropertyName("id")]
+        public string Id { get; set; }
+
         [JsonPropertyName("name")]
         public string Name { get; set; }
 
@@ -11,10 +14,10 @@ namespace ProjectTest.Dto
         public DateTimeOffset DueDate { get; set; }
 
         [JsonPropertyName("description")]
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string Description { get; set; }
 
         [JsonPropertyName("expiredate")]
         public DateTimeOffset ExpireDate { get; set; }
     }
 }
+

@@ -1,7 +1,7 @@
 ﻿using Microsoft.Playwright;
 using System.Net;
 
-namespace ProjectTest.TestProjectInfo
+namespace ProjectTest.Test.TestProjectInfo
 {
     [TestFixture]
     public class GetProject

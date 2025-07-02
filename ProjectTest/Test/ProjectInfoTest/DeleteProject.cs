@@ -1,9 +1,10 @@
 ﻿using Microsoft.Playwright;
-using ProjectTest.Dto;
+using ProjectTest.RequestModels;
+using ProjectTest.ResponseModels;
 using System.Net;
 using System.Text.Json;
 
-namespace ProjectTest.TestProjectInfo
+namespace ProjectTest.Test.TestProjectInfo
 {
     public class DeleteProject
     {
@@ -36,23 +37,25 @@ namespace ProjectTest.TestProjectInfo
                 _playwright.Dispose();
             }
         }
-        private async Task<ApiResponse<ProjectResponse>> CreateTestProject()
+        // tạo ra project để test 
+        private async Task<ProjectResponse> CreateTestProject()
         {
-            var createRequestBody = new ProjectRequest
+            var RequestBody = new ProjectRequest
             {
                 Name = "project" + Guid.NewGuid().ToString().Substring(0, 8),
                 DueDate = DateTimeOffset.UtcNow.AddDays(30),
                 Description = "project update description",
                 ExpireDate = DateTimeOffset.UtcNow.AddDays(60)
             };
-            var jsonBody = JsonSerializer.Serialize(createRequestBody);
+            var jsonBody = JsonSerializer.Serialize(RequestBody);
+            // gửi yêu cầu post 
             var response = await _context.PostAsync(requestUrl, new APIRequestContextOptions
             {
                 Headers = new Dictionary<string, string> { { "Content-Type", "application/json" } },
                 Data = jsonBody
             });
 
-            string responseBody = await response.TextAsync(); // Lấy body trước khi kiểm tra Ok
+            string responseBody = await response.TextAsync();
 
             if (!response.Ok)
             {
@@ -71,24 +74,24 @@ namespace ProjectTest.TestProjectInfo
             );
 
             Assert.NotNull(createdProject, "Đối tượng dự án được tạo là null sau deserialize.");
-            return createdProject;
+            return createdProject.Data;
         }
 
         [Test]
         public async Task DeleteProjectWithValidId()
         {
-            ApiResponse<ProjectResponse> projectDelete = await CreateTestProject();
-            string projectId = projectDelete.Data.Id;
+            ProjectResponse projectDelete = await CreateTestProject();
+            string projectId = projectDelete.Id;
             TestContext.WriteLine($"Đã tạo dự án với ID: {projectId} để test xóa.");
             var response = await _context.DeleteAsync($"{requestUrl}/{projectId}");
-            Assert.AreEqual(HttpStatusCode.NoContent, (HttpStatusCode)response.Status);
+            Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.NoContent));
         }
         [Test]
         [TestCase("abcd1234")]
         public async Task DeleteProjectWithNonExistentId(string id)
         {
             var response = await _context.DeleteAsync($"{requestUrl}/{id}");
-            Assert.AreEqual(HttpStatusCode.BadRequest, (HttpStatusCode)response.Status);
+            Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.BadRequest));
         }
         [Test]
         [TestCase(" ")]
@@ -96,7 +99,7 @@ namespace ProjectTest.TestProjectInfo
         {
             string encodedId = Uri.EscapeDataString(id);
             var response = await _context.DeleteAsync($"{requestUrl}/{encodedId}");
-            Assert.AreEqual(HttpStatusCode.BadRequest, (HttpStatusCode)response.Status);
+            Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.BadRequest));
         }
     }
 }

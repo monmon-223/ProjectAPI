@@ -1,10 +1,10 @@
 ﻿using Microsoft.Playwright;
-using ProjectTest.Dto;
+using ProjectTest.RequestModels;
 using Shared.Helper;
 using System.Net;
 using System.Text.Json;
 
-namespace ProjectTest.TestProjectInfo
+namespace ProjectTest.Test.TestProjectInfo
 {
     [TestFixture]
     public class CreateProject
@@ -41,7 +41,7 @@ namespace ProjectTest.TestProjectInfo
         [Test]
         public async Task PostProjectWithValidData()
         {
-            var requestBody = new ProjectRequest()
+            ProjectRequest requestBody = new ProjectRequest()
             {
                 Name = "test" + Guid.NewGuid().ToString().Substring(0, 8),
                 DueDate = TimeHelper.GetUtcNow().AddDays(1),
@@ -58,7 +58,7 @@ namespace ProjectTest.TestProjectInfo
                 Data = jsonBody
             });
 
-            Assert.AreEqual(HttpStatusCode.OK, (HttpStatusCode)response.Status);
+            Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.OK));
             TestContext.WriteLine($"Response body: {await response.TextAsync()}");
         }
 
@@ -80,7 +80,7 @@ namespace ProjectTest.TestProjectInfo
                 Headers = new Dictionary<string, string> { { "Content-Type", "application/json" } },
                 Data = jsonBody
             });
-            Assert.AreEqual(HttpStatusCode.BadRequest, (HttpStatusCode)response.Status);
+            Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.BadRequest));
             TestContext.WriteLine($"Response body: {await response.TextAsync()}");
 
         }
@@ -102,7 +102,7 @@ namespace ProjectTest.TestProjectInfo
                 Headers = new Dictionary<string, string> { { "Content-Type", "application/json" } },
                 Data = jsonBody
             });
-            Assert.AreEqual(HttpStatusCode.BadRequest, (HttpStatusCode)response.Status);
+            Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.BadRequest));
             TestContext.WriteLine($"Response body: {await response.TextAsync()}");
         }
 
@@ -124,7 +124,7 @@ namespace ProjectTest.TestProjectInfo
                 Headers = new Dictionary<string, string> { { "Content-Type", "application/json" } },
                 Data = jsonBody
             });
-            Assert.AreEqual(HttpStatusCode.OK, (HttpStatusCode)response.Status);
+            Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.OK));
             TestContext.WriteLine($"Response body: {await response.TextAsync()}");
         }
         [Test]
@@ -142,7 +142,7 @@ namespace ProjectTest.TestProjectInfo
                 Headers = new Dictionary<string, string> { { "Content-Type", "application/json" } },
                 Data = jsonBody
             });
-            Assert.AreEqual(HttpStatusCode.BadRequest, (HttpStatusCode)response.Status);
+            Assert.That((HttpStatusCode)response.Status, Is.EqualTo(HttpStatusCode.BadRequest));
             TestContext.WriteLine($"Response body: {await response.TextAsync()}");
         }
     }

@@ -1,10 +1,11 @@
 ﻿using Microsoft.Playwright;
-using ProjectTest.Dto;
+using ProjectTest.RequestModels;
+using ProjectTest.ResponseModels;
 using Shared.Helper;
 using System.Net;
 using System.Text.Json;
 
-namespace ProjectTest.TestProjectInfo
+namespace ProjectTest.Test.TestProjectInfo
 {
     public class UpdateProject
     {

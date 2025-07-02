@@ -1,14 +1,9 @@
 ﻿using Microsoft.Playwright;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace ProjectTest.ProjectTask
+namespace ProjectTest.Test.ProjectTask
 {
-     public class GetProjectTaskById
+    public class GetProjectTaskById
     {
         private IPlaywright _playwright;
         private IAPIRequestContext _context;

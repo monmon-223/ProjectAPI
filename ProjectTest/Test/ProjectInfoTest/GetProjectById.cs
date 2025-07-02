@@ -1,7 +1,7 @@
 ﻿using Microsoft.Playwright;
 using System.Net;
 
-namespace ProjectTest.TestProjectInfo
+namespace ProjectTest.Test.TestProjectInfo
 {
     [TestFixture]
     public class GetProjectById
@@ -51,7 +51,7 @@ namespace ProjectTest.TestProjectInfo
         [TestCase("abcd1234")]
         public async Task GetProjectWithNonExistentId(string Id)
         {
-  
+
             TestContext.WriteLine($"Request URL being sent: {requestUrl}/{Id}");
             // gửi yêu cầu GET với id
             var response = await _context.GetAsync($"{requestUrl}/{Id}");

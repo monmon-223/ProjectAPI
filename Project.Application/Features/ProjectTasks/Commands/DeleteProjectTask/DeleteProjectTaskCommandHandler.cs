@@ -25,7 +25,7 @@ namespace Project.Application.Features.ProjectTasks.Commands.DeleteProjectTask
         {
             ProjectTask? projectTask = await _unitOfWork.GetRepository<ProjectTask>().GetByIdAsync(command.Id);
             if (projectTask == null)
-                throw new BadRequestException("ProjectTask Id: "+ MessageConstants.NotFound);
+                throw new BadRequestException("ProjectTask Id: " + MessageConstants.NotFound);
 
             _unitOfWork.GetRepository<ProjectTask>().Delete(projectTask);
             await _unitOfWork.SaveAsync();

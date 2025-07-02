@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace ProjectTest.Dto
+namespace ProjectTest.ResponseModels
 {
     public class ApiResponse<T>
     {
