@@ -4,6 +4,9 @@ using Project.Application.Interfaces.Service;
 using Project.Application.Interfaces.UnitOfWork;
 using Project.Domain.Common.Constants;
 using Project.Domain.Entities;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Project.Application.Features.Projects.Commands.DeleteProject
 {
@@ -17,30 +20,50 @@ namespace Project.Application.Features.Projects.Commands.DeleteProject
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
         }
-        /// <summary>
-        /// Xử lý yêu cầu xóa một dự án hiện có khỏi hệ thống
-        /// </summary>
-        /// <param name="command">Đối tượng lệnh chứa ID của dự án cần xóa</param>
-        /// <returns>không trả về giá trị (void)</returns>
-        /// <exception cref="BadRequestException">
-        /// Được ném ra nếu không tìm thấy dự án với ID được cung cấp 
-        /// </exception>
+
         public async Task HandleAsync(DeleteProjectCommand command)
         {
-            // find project by id
+            // Tìm project theo Id
             ProjectInfo? project = await _unitOfWork.GetRepository<ProjectInfo>().GetByIdAsync(command.Id);
             if (project == null)
             {
                 throw new BadRequestException(MessageConstants.NotFound);
             }
 
-            //check logic có phải công ty của represent với userid lấy từ token và companyId đó không
+            // Kiểm tra quyền
             if (project.CreatedBy != _currentUser.UserId)
             {
                 throw new BadRequestException(MessageConstants.NoPermissionCompany);
             }
-            //delete project
-            await _unitOfWork.GetRepository<ProjectInfo>().DeleteAsync(project);
+
+            // Xóa các liên kết DepartmentProject
+            IEnumerable<DepartmentProject> departmentProjects = await _unitOfWork.GetRepository<DepartmentProject>().FindAsync(dp => dp.ProjectId == command.Id);
+
+            foreach (DepartmentProject dp in departmentProjects)
+            {
+                _unitOfWork.GetRepository<DepartmentProject>().Delete(dp);
+            }
+
+            // Xóa các liên kết UserProject
+            IEnumerable<UserProject> userProjects = await _unitOfWork .GetRepository<UserProject>().FindAsync(up => up.ProjectId == command.Id);
+
+            foreach (UserProject up in userProjects)
+            {
+                _unitOfWork.GetRepository<UserProject>().Delete(up);
+            }
+
+            // Xóa các task thuộc project
+            IEnumerable<ProjectTask> projectTasks = await _unitOfWork .GetRepository<ProjectTask>().FindAsync(pt => pt.ProjectId == command.Id);
+
+            foreach (ProjectTask pt in projectTasks)
+            {
+                _unitOfWork.GetRepository<ProjectTask>().Delete(pt);
+            }
+
+            // Xóa project chính
+            _unitOfWork.GetRepository<ProjectInfo>().Delete(project);
+
+            // Lưu thay đổi
             await _unitOfWork.SaveAsync();
         }
     }
