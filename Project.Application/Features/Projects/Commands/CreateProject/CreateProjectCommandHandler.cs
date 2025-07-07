@@ -13,11 +13,15 @@ namespace Project.Application.Features.Projects.Commands.CreateProject
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUserService _currentUser;
+        private readonly IClaimService _claimService;
+        private readonly IDepartmentService _departmentService;
 
-        public CreateProjectCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+        public CreateProjectCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser, IClaimService claimService, IDepartmentService departmentService)
         {
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
+            _claimService = claimService;
+            _departmentService = departmentService;
         }
         /// <summary>
         /// Xử lý yêu cầu tạo một dự án mới trong hệ thống
@@ -34,11 +38,12 @@ namespace Project.Application.Features.Projects.Commands.CreateProject
         {
             //check valid
             ProjectValidator.ValidateCreateProject(command);
-            //check duplicate
-            IEnumerable<ProjectInfo> allMatchingProject = await _unitOfWork.GetRepository<ProjectInfo>().FindAsync(p => p.Name == command.Name);
-            if (allMatchingProject.Any())
+
+            // check user có quyền tạo dự án không
+            List<string> claimList = await _claimService.GetUserClaims(); 
+            if (!claimList.Contains("POST: /api/projectinfos"))
             {
-                throw new BadRequestException("Project Name: " + MessageConstants.DuplicateRecord);
+                throw new BadRequestException("Forbidden – You don't have permission.");
             }
 
             // create project

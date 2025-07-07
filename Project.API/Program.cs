@@ -147,17 +147,20 @@ builder.Services.AddScoped<IQueryHandler<GetPagingProjectTasksByUserIdQuery, Pag
 //Đăng ký lấy thông tin từ token
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
-
+//Đăng ký HttpClient
 builder.Services.AddHttpClient<IDepartmentService, DepartmentService>(client =>
 {
     client.BaseAddress = new Uri("https://organization-api-dev.lighttail.com/swagger/index.html");
 });
-//Đăng ký HttpClient
 builder.Services.AddHttpClient<IAccountService, AccountService>(client =>
 {
     client.BaseAddress = new Uri("https://authorize-api-dev.lighttail.com/swagger/index.html");
 });
 builder.Services.AddHttpClient<IUserInfoService, UserInfoService>(client =>
+{
+    client.BaseAddress = new Uri("https://authorize-api-dev.lighttail.com/swagger/index.html");
+});
+builder.Services.AddHttpClient<IClaimService, ClaimService>(client =>
 {
     client.BaseAddress = new Uri("https://authorize-api-dev.lighttail.com/swagger/index.html");
 });

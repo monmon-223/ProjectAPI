@@ -4,9 +4,7 @@ using Project.Application.Interfaces.Service;
 using Project.Application.Interfaces.UnitOfWork;
 using Project.Domain.Common.Constants;
 using Project.Domain.Entities;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using Project.Application.Common.Utils;
 
 namespace Project.Application.Features.Projects.Commands.DeleteProject
 {
@@ -14,15 +12,26 @@ namespace Project.Application.Features.Projects.Commands.DeleteProject
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUserService _currentUser;
+        private readonly IClaimService _claimService;
+        private readonly IDepartmentService _departmentService;
 
-        public DeleteProjectCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+        public DeleteProjectCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser, IClaimService claimService, IDepartmentService departmentService)
         {
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
+            _claimService = claimService;
+            _departmentService = departmentService;
         }
 
         public async Task HandleAsync(DeleteProjectCommand command)
         {
+            // check User có quyền xóa dự án không
+            List<string> claimList = await _claimService.GetUserClaims();
+            if (!claimList.Contains("DELETE: /api/projectinfos/{id}"))
+            {
+                throw new BadRequestException("Forbidden – You don't have permission.");
+            }
+
             // Tìm project theo Id
             ProjectInfo? project = await _unitOfWork.GetRepository<ProjectInfo>().GetByIdAsync(command.Id);
             if (project == null)
@@ -30,12 +39,9 @@ namespace Project.Application.Features.Projects.Commands.DeleteProject
                 throw new BadRequestException(MessageConstants.NotFound);
             }
 
-            // Kiểm tra quyền
-            if (project.CreatedBy != _currentUser.UserId)
-            {
-                throw new BadRequestException(MessageConstants.NoPermissionCompany);
-            }
-
+            //check phải project của công ty mình không
+            await DepartmentUtils.IsInCompanyAsync(command.Id, _departmentService, _unitOfWork);
+            
             // Xóa các liên kết DepartmentProject
             IEnumerable<DepartmentProject> departmentProjects = await _unitOfWork.GetRepository<DepartmentProject>().FindAsync(dp => dp.ProjectId == command.Id);
 

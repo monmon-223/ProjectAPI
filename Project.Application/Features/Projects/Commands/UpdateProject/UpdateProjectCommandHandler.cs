@@ -1,4 +1,5 @@
-﻿using Project.Application.Exceptions;
+﻿using Project.Application.Common.Utils;
+using Project.Application.Exceptions;
 using Project.Application.Exceptions.Validator;
 using Project.Application.Interfaces.CQRS.Commands;
 using Project.Application.Interfaces.Service;
@@ -13,11 +14,15 @@ namespace Project.Application.Features.Projects.Commands.UpdateProject
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUserService _currentUser;
+        private readonly IClaimService _claimService;
+        private readonly IDepartmentService _departmentService;
 
-        public UpdateProjectCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+        public UpdateProjectCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser, IClaimService claimService, IDepartmentService departmentService)
         {
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
+            _claimService = claimService;
+            _departmentService = departmentService;
         }
         /// <summary>
         /// Xử lý yêu cầu cập nhật thông tin của một dự án hiện có trong hệ thống
@@ -33,14 +38,26 @@ namespace Project.Application.Features.Projects.Commands.UpdateProject
         /// </exception>
         public async Task<ProjectInfo> HandleAsync(UpdateProjectCommand command)
         {
-            // check validate command
-            ProjectValidator.ValidateUpdateProject(command);
+            // check User có quyền update dự án không
+            List<string> claimList = await _claimService.GetUserClaims();
+            if (!claimList.Contains("PUT: /api/projectinfos/{id}"))
+            {
+                throw new BadRequestException("Forbidden – You don't have permission.");
+            }
+
+            // tìm project theo Id
             ProjectInfo? existingProject = await _unitOfWork.GetRepository<ProjectInfo>().GetByIdAsync(command.Id);
-            // check duplicate
             if (existingProject == null)
             {
                 throw new BadRequestException(MessageConstants.NotFound);
             }
+
+            //check phải project của công ty mình không
+            await DepartmentUtils.IsInCompanyAsync(command.Id, _departmentService, _unitOfWork);
+
+            // check validate command
+            ProjectValidator.ValidateUpdateProject(command);
+
             //update project
             existingProject.Name = command.Name;
             existingProject.Description = command.Description;

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Project.API.Extensions;
 using Project.Application.Common;
+using Project.Application.Features.ProjectByDepartment.Queries;
 using Project.Application.Features.Projects.Commands.CreateProject;
 using Project.Application.Features.Projects.Commands.DeleteProject;
 using Project.Application.Features.Projects.Commands.UpdateProject;
@@ -9,8 +10,6 @@ using Project.Application.Features.Projects.Queries.GetByIdProject;
 using Project.Application.Features.Projects.Queries.GetPagingOwnerProject;
 using Project.Application.Features.Projects.Queries.GetPagingProject;
 using Project.Application.Features.Projects.Queries.GetPagingProjectsByUserId;
-using Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask;
-using Project.Application.Features.ProjectTasks.Queries.GetProjectTasksByUserId;
 using Project.Application.Interfaces.CQRS;
 using Project.Domain.Common.Constants;
 using Project.Domain.Entities;
@@ -27,21 +26,22 @@ namespace Project.API.Controllers
             _dispatcher = dispatcher;
         }
         /// <summary>
-        /// REPRESENTATIVE: Tạo mới Project
+        /// REPRESENTATIVE + USER: Tạo mới Project
         /// </summary>
         // POST : api/project
-        [Authorize(Roles = "Representative")]
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateProjectCommand command)
         {
             ProjectInfo project = await _dispatcher.DispatchAsync<CreateProjectCommand, ProjectInfo>(command);
             return this.OkResponse(project, MessageConstants.SuccessCreate);
         }
+
         /// <summary>
-        /// REPRESENTATIVE: Cập nhật thông tin Project
+        /// REPRESENTATIVE + USER: Cập nhật thông tin Project
         /// </summary>
         // PUT : api/project/{id}
-        [Authorize(Roles = "Representative")]
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(string id, [FromBody] UpdateProjectRequest request)
         {
@@ -56,17 +56,19 @@ namespace Project.API.Controllers
             ProjectInfo project = await _dispatcher.DispatchAsync<UpdateProjectCommand, ProjectInfo>(command);
             return this.OkResponse(project, MessageConstants.SuccessUpdate);
         }
+
         /// <summary>
-        /// REPRESENTATIVE: Xóa Project với Id
+        /// REPRESENTATIVE + USER: Xóa Project với Id
         /// </summary>
         // DELETE: api/project/{id}
-        [Authorize(Roles = "Representative")]
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id)
         {
             await _dispatcher.DispatchAsync(new DeleteProjectCommand { Id = id });
             return NoContent();
         }
+
         /// <summary>
         /// ADMIN: Lấy danh sách các Project
         /// </summary>
@@ -117,7 +119,7 @@ namespace Project.API.Controllers
         /// ADMIN + REPRESENTATIVE: Lấy Project với Id
         /// </summary>
         // GET: api/project/{id}
-        [Authorize(Roles = "Admin,Reprensentative")]
+        [Authorize]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(string id)
         {
@@ -125,6 +127,7 @@ namespace Project.API.Controllers
             ProjectInfo project = await _dispatcher.DispatchQueryAsync<GetProjectByIdQuery, ProjectInfo>(query);
             return this.OkResponse(project, MessageConstants.SuccessGet);
         }
+
         /// <summary>
         /// Retrieves a paginated list of projects associated with the current authenticated user.
         /// </summary>
@@ -153,5 +156,18 @@ namespace Project.API.Controllers
             return this.OkResponse(projects, MessageConstants.SuccessGet);
         }
 
+        /// <summary>
+        /// REP + USER: lấy danh sách projects theo departmentId
+        /// </summary>
+        /// <param name="departmentId"></param>
+        /// <returns></returns>
+        [Authorize]
+        [HttpGet("department/{departmentId}")]
+        public async Task<IActionResult> GetProjectByDepartment(string departmentId)
+        {
+            GetProjectByDepartmentQuery query = new GetProjectByDepartmentQuery() { DepartmentId = departmentId };
+            List<ProjectInfo> projects = await _dispatcher.DispatchQueryAsync<GetProjectByDepartmentQuery, List<ProjectInfo>>(query);
+            return this.Ok(projects);
+        }
     }
 }

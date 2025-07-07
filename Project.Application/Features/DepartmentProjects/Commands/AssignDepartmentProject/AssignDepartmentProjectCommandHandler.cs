@@ -12,11 +12,13 @@ namespace Project.Application.Features.DepartmentProjects.Commands.AssignDepartm
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDepartmentService _departmentService;
+        private readonly ICurrentUserService _currentUser;
 
-        public AssignDepartmentProjectCommandHandler(IUnitOfWork unitOfWork, IDepartmentService departmentService)
+        public AssignDepartmentProjectCommandHandler(IUnitOfWork unitOfWork, IDepartmentService departmentService, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
             _departmentService = departmentService;
+            _currentUser = currentUser;
         }
         /// <summary>
         /// Xử lý yêu cầu tạo mới DepartmentProject
@@ -35,24 +37,35 @@ namespace Project.Application.Features.DepartmentProjects.Commands.AssignDepartm
         {
             // check valid 
             DepartmentProjectValidator.ValidateAssignDepartmentProject(command);
+
             // find ProjectInfo by id
             ProjectInfo? project = await _unitOfWork.GetRepository<ProjectInfo>().GetByIdAsync(command.ProjectId);
             if (project == null)
             {
                 throw new BadRequestException(MessageConstants.NotFound);
             }
+
+            //Check người dùng nếu không phải là representative thì có nằm trong department đó không
+            var isInDepartment = await _departmentService.GetAllDepartmentsAsync();
+            if (!isInDepartment.Any(t => t.Id == command.DepartmentId))
+            {
+                throw new BadRequestException("You are not in this department.");
+            }    
+            
             // find department by id
             bool isExist = await _departmentService.IsDepartmentExistAsync(command.DepartmentId);
             if (!isExist)
             {
                 throw new BadRequestException("department Id: " + MessageConstants.NotFound);
             }
+
             // check duplicate 
             IEnumerable<DepartmentProject> existingDepartmentProject = await _unitOfWork.GetRepository<DepartmentProject>().FindAsync(dp => dp.ProjectId == command.ProjectId && dp.DepartmentId == command.DepartmentId);
             if (existingDepartmentProject.Any())
             {
                 throw new BadRequestException(MessageConstants.DuplicateRecord);
             }
+
             // assign
             DepartmentProject departmentProject = new()
             {

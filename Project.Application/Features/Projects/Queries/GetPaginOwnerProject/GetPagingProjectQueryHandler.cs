@@ -30,8 +30,6 @@ namespace Project.Application.Features.Projects.Queries.GetPagingOwnerProject
 
             var orderByFunc = GetOrderByFunc(query.SortColumn, query.SortDirection);
 
-            Console.WriteLine("UserId: " + _currentUser.UserId);
-
             IEnumerable<ProjectOwnerResponse> project = await _unitOfWork.GetRepository<ProjectInfo>().FindAsync(
                 predicate: p => p.CreatedBy == _currentUser.UserId,
                 orderBy: orderByFunc,
