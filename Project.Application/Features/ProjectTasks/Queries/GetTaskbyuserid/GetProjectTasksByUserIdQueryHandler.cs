@@ -1,4 +1,5 @@
 ﻿using Project.Application.Common;
+using Project.Application.Exceptions;
 using Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask;
 using Project.Application.Interfaces.CQRS.Queries;
 using Project.Application.Interfaces.Service;
@@ -36,7 +37,7 @@ namespace Project.Application.Features.ProjectTasks.Queries.GetProjectTasksByUse
 
             string? currentUserId = _currentUser.UserId;
             if (string.IsNullOrEmpty(currentUserId))
-                throw new UnauthorizedAccessException("User is not authenticated.");
+                throw new BadRequestException("User is not authenticated.");
 
             Console.WriteLine("UserId: " + currentUserId);
 

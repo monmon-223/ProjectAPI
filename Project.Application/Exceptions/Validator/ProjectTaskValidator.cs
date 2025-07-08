@@ -10,7 +10,6 @@ namespace Project.Application.Exceptions.Validator
         public static void ValidateCreateProjectTask(CreateProjectTaskCommand command)
         {
             ValidateName(command.Name);
-            ValidateUserId(command.UserId);
             ValidateNote(command.Note);
             command.Status = ValidateAndConvertStatus(command.Status); // Gán lại giá trị đã chuyển đổi
             ValidateDueDate(command.DueDate);
@@ -21,7 +20,7 @@ namespace Project.Application.Exceptions.Validator
         public static void ValidateUpdateProjectTask(UpdateProjectTaskCommand command)
         {
             if (command.Name != null) ValidateName(command.Name);
-            if (command.UserId != null) ValidateUserId(command.UserId);
+            //if (command.UserId != null) ValidateUserId(command.UserId);
             if (command.Note != null) ValidateNote(command.Note);
             if (command.Status != null) command.Status = ValidateAndConvertStatus(command.Status); // Gán lại giá trị đã chuyển đổi
             if (command.DueDate.HasValue) ValidateDueDate(command.DueDate);

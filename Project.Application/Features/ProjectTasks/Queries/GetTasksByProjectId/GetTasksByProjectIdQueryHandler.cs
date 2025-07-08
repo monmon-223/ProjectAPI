@@ -1,14 +1,11 @@
 ﻿using Project.Application.Common;
+using Project.Application.Common.Utils;
 using Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask;
 using Project.Application.Interfaces.CQRS.Queries;
 using Project.Application.Interfaces.Service;
 using Project.Application.Interfaces.UnitOfWork;
 using Project.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Linq.Expressions;
-using System.Threading.Tasks;
 
 namespace Project.Application.Features.ProjectTasks.Queries.GetTasksByProjectId
 {
@@ -18,11 +15,13 @@ namespace Project.Application.Features.ProjectTasks.Queries.GetTasksByProjectId
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUserService _currentUser;
+        private readonly IDepartmentService _departmentService;
 
-        public GetTasksByProjectIdQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+        public GetTasksByProjectIdQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser, IDepartmentService departmentService)
         {
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
+            _departmentService = departmentService;
         }
 
         /// <summary>
@@ -39,15 +38,14 @@ namespace Project.Application.Features.ProjectTasks.Queries.GetTasksByProjectId
             Func<IQueryable<ProjectTask>, IOrderedQueryable<ProjectTask>> orderByFunc = GetOrderByFunc(query.SortColumn, query.SortDirection);
 
             string currentUserId = _currentUser.UserId;
-            if (string.IsNullOrEmpty(currentUserId))
-                throw new UnauthorizedAccessException("User is not authenticated.");
 
-            Console.WriteLine("UserId: " + currentUserId);
-            Console.WriteLine("ProjectId: " + query.ProjectId);
+            Console.WriteLine("project id(query):" + query.ProjectId );
+            //check phải project của công ty mình không
+            await DepartmentUtils.IsInCompanyAsync(query.ProjectId, _departmentService, _unitOfWork);
 
             // Lấy danh sách nhiệm vụ theo ProjectId
             IEnumerable<ProjectTaskResponse> tasks = await _unitOfWork.GetRepository<ProjectTask>().FindAsync(
-                predicate: p => p.ProjectId == query.ProjectId && p.UserId == currentUserId,
+                predicate: p => p.ProjectId == query.ProjectId,
                 orderBy: orderByFunc,
                 selector: selector,
                 pageIndex: query.Index,

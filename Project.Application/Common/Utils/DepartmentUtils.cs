@@ -7,6 +7,7 @@ namespace Project.Application.Common.Utils
 {
     public static class DepartmentUtils
     {
+        //kiểm tra project có thuộc department nào của công ty không
         public static async Task IsInCompanyAsync(string projectId, IDepartmentService departmentService, IUnitOfWork unitOfWork)
         {
             // Lấy danh sách DepartmentProject theo ProjectId

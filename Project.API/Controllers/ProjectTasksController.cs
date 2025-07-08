@@ -27,6 +27,7 @@ namespace Project.API.Controllers
         {
             _dispatcher = dispatcher;
         }
+
         /// <summary>
         /// Retrieves a paginated list of project tasks.
         /// </summary>
@@ -37,6 +38,7 @@ namespace Project.API.Controllers
         /// <param name="pageSize">The number of items to include in each page. Must be greater than or equal to 1.</param>
         /// <returns>An <see cref="IActionResult"/> containing a paginated result of project tasks,  along with a success
         /// message.</returns>
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetPagingProjectTask([FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10)
         {
@@ -48,6 +50,7 @@ namespace Project.API.Controllers
             PageResult<ProjectTaskResponse> result = await _dispatcher.DispatchQueryAsync<GetPagingProjectTaskQuery, PageResult<ProjectTaskResponse>>(query);
             return this.OkResponse(result, MessageConstants.SuccessGet);
         }
+
         /// <summary>
         /// Creates a new project task based on the provided request data.
         /// </summary>
@@ -60,6 +63,7 @@ namespace Project.API.Controllers
         /// successful.</returns>
         /// <exception cref="BadRequestException">Thrown if the <paramref name="request"/> contains an invalid <c>DueDate</c> or <c>ExpireDate</c> value that
         /// cannot be parsed  into a valid <see cref="DateTime"/> using the format 'yyyy-MM-dd'.</exception>
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateProjectTaskRequest request)
         {
@@ -103,6 +107,7 @@ namespace Project.API.Controllers
             ProjectTask projectTask = await _dispatcher.DispatchAsync<CreateProjectTaskCommand, ProjectTask>(command);
             return this.OkResponse(projectTask, MessageConstants.SuccessCreate);
         }
+
         /// <summary>
         /// Retrieves a project task by its unique identifier.
         /// </summary>
@@ -111,6 +116,7 @@ namespace Project.API.Controllers
         /// returned.</remarks>
         /// <param name="id">The unique identifier of the project task to retrieve. Cannot be null or empty.</param>
         /// <returns>An <see cref="IActionResult"/> containing the project task if found, or an appropriate HTTP response if not.</returns>
+        [Authorize]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(string id)
         {
@@ -118,6 +124,7 @@ namespace Project.API.Controllers
             ProjectTask projectTask = await _dispatcher.DispatchQueryAsync<GetProjectTaskByIdQuery, ProjectTask>(query);
             return this.OkResponse(projectTask, MessageConstants.SuccessGet);
         }
+
         /// <summary>
         /// Updates an existing project task with the specified details.
         /// </summary>
@@ -127,6 +134,7 @@ namespace Project.API.Controllers
         /// with the updated project task if the operation is successful.</returns>
         /// <exception cref="BadRequestException">Thrown if the <paramref name="request"/> contains an invalid <c>DueDate</c> or <c>ExpireDate</c>  that
         /// cannot be parsed into a valid <see cref="DateTime"/> using the format 'yyyy-MM-dd'.</exception>
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(string id, [FromBody] UpdateProjectTaskRequest request)
         {
@@ -176,6 +184,7 @@ namespace Project.API.Controllers
         /// <param name="id">The unique identifier of the project task to delete. Cannot be null or empty.</param>
         /// <returns>An <see cref="IActionResult"/> indicating the result of the operation. Returns <see cref="NoContentResult"/>
         /// if the deletion is successful.</returns>
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(string id)
         {
@@ -196,7 +205,7 @@ namespace Project.API.Controllers
         /// cref="PageResult{T}"/> object, where <c>T</c> is <see cref="ProjectTaskResponse"/>. Returns an empty list if
         /// no tasks are found.</returns>
         [HttpGet("user")]
-        [Authorize(Roles = "Admin,Reprensentative")]
+        [Authorize]
         public async Task<IActionResult> GetTasksByUserId([FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10,
     [FromQuery] string? sortColumn = "createdAt", [FromQuery] string? sortDirection = "asc")
         {
@@ -227,7 +236,7 @@ namespace Project.API.Controllers
         /// success message.</returns>
         /// <exception cref="ArgumentException">Thrown if <paramref name="projectId"/> is null or empty.</exception>
         [HttpGet("task")]
-        [Authorize(Roles = "Admin,Reprensentative")]
+        [Authorize]
         public async Task<IActionResult> GetTasksByProjectId([FromQuery] string projectId, [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10,
             [FromQuery] string? sortColumn = "createdAt", [FromQuery] string? sortDirection = "asc")
         {

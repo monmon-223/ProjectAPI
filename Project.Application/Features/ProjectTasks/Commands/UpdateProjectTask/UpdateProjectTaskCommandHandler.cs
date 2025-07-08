@@ -12,11 +12,13 @@ namespace Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAccountService _accountService;
+        private readonly IClaimService _claimService;
 
-        public UpdateProjectTaskCommandHandler(IUnitOfWork unitOfWork, IAccountService accountService)
+        public UpdateProjectTaskCommandHandler(IUnitOfWork unitOfWork, IAccountService accountService, IClaimService claimService)
         {
             _unitOfWork = unitOfWork;
             _accountService = accountService;
+            _claimService = claimService;
         }
         /// <summary>
         /// Handles the update operation for a project task based on the provided command.
@@ -36,28 +38,35 @@ namespace Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask
         /// <exception cref="BadRequestException">Thrown if the specified user ID does not exist or if a project task with the same name already exists.</exception>
         public async Task<ProjectTask> HandleAsync(UpdateProjectTaskCommand command)
         {
+            // check User có quyền sửa task không
+            List<string> claimList = await _claimService.GetUserClaims();
+            if (!claimList.Contains("PUT: /api/projecttasks/{id}"))
+            {
+                throw new BadRequestException("Forbidden – You don't have permission.");
+            }
+
             // Gọi validator
             ProjectTaskValidator.ValidateUpdateProjectTask(command);
 
             // Tìm để cập nhật
             ProjectTask? projectTask = await _unitOfWork.GetRepository<ProjectTask>().GetByIdAsync(command.Id);
             if (projectTask == null)
-                throw new KeyNotFoundException(MessageConstants.NotFound);
+                throw new BadRequestException(MessageConstants.NotFound);
 
-            if (command.UserId != null)
+            if (!string.IsNullOrWhiteSpace(command.UserId) && !string.IsNullOrEmpty(command.UserId))
             {
                 bool isExist = await _accountService.IsAccountExistAsync(command.UserId);
                 if (!isExist)
                     throw new BadRequestException("Represent Id: " + MessageConstants.NotFound);
             }
 
-            // Check duplicate
-            if (command.Name != null)
-            {
-                var existingProjectTask = await _unitOfWork.GetRepository<ProjectTask>().FindAsync(p => p.Name.ToLower() == command.Name.ToLower() && p.Id != command.Id);
-                if (existingProjectTask.Any())
-                    throw new BadRequestException($"ProjectTask với tên {command.Name} đã tồn tại, không thể cập nhật");
-            }
+            //// Check duplicate
+            //if (command.Name != null)
+            //{
+            //    var existingProjectTask = await _unitOfWork.GetRepository<ProjectTask>().FindAsync(p => p.Name.ToLower() == command.Name.ToLower() && p.Id != command.Id);
+            //    if (existingProjectTask.Any())
+            //        throw new BadRequestException($"ProjectTask với tên {command.Name} đã tồn tại, không thể cập nhật");
+            //}
 
             // Chuyển đổi DueDate và ExpireDate thành DateTime với Kind.Utc
             DateTime? dueDate = command.DueDate;
@@ -72,12 +81,12 @@ namespace Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask
                 expireDate = DateTime.SpecifyKind(expireDate.Value, DateTimeKind.Utc);
             }
 
-            projectTask.Name = command.Name ?? projectTask.Name;
-            projectTask.Note = command.Note ?? projectTask.Note;
-            projectTask.Status = command.Status ?? projectTask.Status;
+            projectTask.Name = !string.IsNullOrWhiteSpace(command.Name) ? command.Name : projectTask.Name;
+            projectTask.Note = !string.IsNullOrWhiteSpace(command.Note) ? command.Note : projectTask.Note;
+            projectTask.Status = !string.IsNullOrWhiteSpace(command.Status) ? command.Status : projectTask.Status;
+            projectTask.UserId = !string.IsNullOrWhiteSpace(command.UserId) ? command.UserId : projectTask.UserId;
             projectTask.DueDate = dueDate ?? projectTask.DueDate;
             projectTask.ExpireDate = expireDate ?? projectTask.ExpireDate;
-            projectTask.UserId = command.UserId ?? projectTask.UserId;
 
             // Cập nhật trong repository
             _unitOfWork.GetRepository<ProjectTask>().Update(projectTask);

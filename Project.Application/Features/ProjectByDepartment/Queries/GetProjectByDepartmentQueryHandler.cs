@@ -32,7 +32,7 @@ namespace Project.Application.Features.ProjectByDepartment.Queries
             var isInDepartment = await _departmentService.GetAllDepartmentsAsync();
             if (!isInDepartment.Any(t => t.Id == dpProject.DepartmentId))
             {
-                throw new BadRequestException("Forbidden – You don't have permission to delete this project.");
+                throw new BadRequestException("Forbidden – You don't have permission to interact this project.");
             }
 
             foreach (DepartmentProject dp in departmentProjects)

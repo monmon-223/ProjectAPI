@@ -1,3 +1,4 @@
+using Project.Application.Common.Utils;
 using Project.Application.Exceptions;
 using Project.Application.Exceptions.Validator;
 using Project.Application.Interfaces.CQRS.Commands;
@@ -12,11 +13,15 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAccountService _accountService;
+        private readonly IDepartmentService _departmentService;
+        private readonly IClaimService _claimService;
 
-        public CreateProjectTaskCommandHandler(IUnitOfWork unitOfWork, IAccountService accountService)
+        public CreateProjectTaskCommandHandler(IUnitOfWork unitOfWork, IAccountService accountService, IDepartmentService departmentService, IClaimService claimService)
         {
             _unitOfWork = unitOfWork;
             _accountService = accountService;
+            _departmentService = departmentService;
+            _claimService = claimService;
         }
         /// <summary>
         /// Handles the creation of a new project task based on the provided command.
@@ -32,10 +37,18 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
         /// <item><description>The specified project does not exist.</description></item> </list></exception>
         public async Task<ProjectTask> HandleAsync(CreateProjectTaskCommand command)
         {
+            // check User có quyền xóa task không
+            List<string> claimList = await _claimService.GetUserClaims();
+            if (!claimList.Contains("POST: /api/projecttasks"))
+            {
+                throw new BadRequestException("Forbidden – You don't have permission.");
+            }
+
             // Gọi validator
             ProjectTaskValidator.ValidateCreateProjectTask(command);
 
-            // Validate toàn bộ command
+            //check phải project của công ty mình không
+            await DepartmentUtils.IsInCompanyAsync(command.ProjectId, _departmentService, _unitOfWork);
 
             //có thể tạo trước mà ko cần gán userId
             if (!string.IsNullOrEmpty(command.UserId) || !string.IsNullOrWhiteSpace(command.UserId))

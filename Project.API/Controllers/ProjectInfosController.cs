@@ -93,12 +93,12 @@ namespace Project.API.Controllers
         }
 
         /// <summary>
-        /// REPRESENTATIVE: Lấy danh sách các Project
+        /// REPRESENTATIVE: Lấy danh sách các Project dành cho Rep để tạo dự án và có thể gán sau cho Department
         /// </summary>
         // GETALL: api/project
         [Authorize(Roles = "Representative")]
         [HttpGet]
-        public async Task<IActionResult> GetPagingOwnerTeam(
+        public async Task<IActionResult> GetPagingOwnerProject(
             [FromQuery] int pageIndex = 1,
             [FromQuery] int pageSize = 10,
             [FromQuery] string? sortColumn = null,

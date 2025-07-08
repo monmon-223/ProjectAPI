@@ -15,6 +15,6 @@ namespace Project.Application.Features.ProjectTasks.Queries.GetTasksByProjectId
         public int Index { get; set; }
         public string? SortColumn { get; set; } // "Name", "DueDate", "CreatedAt", "Status", "Note"
         public string? SortDirection { get; set; } // "asc" or "desc"
-        public string ProjectId { get; set; } // ProjectId để tìm kiếm
+        public required string ProjectId { get; set; } // ProjectId để tìm kiếm
     }
 }
