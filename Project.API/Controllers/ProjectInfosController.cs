@@ -141,7 +141,7 @@ namespace Project.API.Controllers
         /// <returns>An <see cref="IActionResult"/> containing a paginated result of projects and a success message.</returns>
         /// <exception cref="UnauthorizedAccessException">Thrown if the user is not authenticated.</exception>
         [HttpGet("user")]
-        [Authorize(Roles = "Admin,Reprensentative")]
+        [Authorize]
         public async Task<IActionResult> GetProjectByUser([FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10,
             [FromQuery] string? sortColumn = "createdAt", [FromQuery] string? sortDirection = "asc")
         {

@@ -235,7 +235,7 @@ namespace Project.API.Controllers
         /// <returns>An <see cref="IActionResult"/> containing a paginated list of tasks for the specified project, along with a
         /// success message.</returns>
         /// <exception cref="ArgumentException">Thrown if <paramref name="projectId"/> is null or empty.</exception>
-        [HttpGet("task")]
+        [HttpGet("project/{projectId}")]
         [Authorize]
         public async Task<IActionResult> GetTasksByProjectId([FromQuery] string projectId, [FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10,
             [FromQuery] string? sortColumn = "createdAt", [FromQuery] string? sortDirection = "asc")

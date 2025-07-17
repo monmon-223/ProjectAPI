@@ -16,7 +16,7 @@ namespace Project.Application.Common.Utils
             DepartmentProject? dpProject = dpList.FirstOrDefault();
             if (dpProject == null)
             {
-                throw new BadRequestException("Forbidden – You don't have permission to interact this project.");
+                throw new BadRequestException("Project haven't assign to any project or You don't have permission to interact this project.");
             }
 
             // Lấy danh sách department mà người dùng thuộc về

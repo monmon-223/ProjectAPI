@@ -1,11 +1,6 @@
 ﻿using Project.Application.Common;
 using Project.Application.Features.Projects.Queries.GetPagingOwnerProject;
 using Project.Application.Interfaces.CQRS.Queries;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Project.Application.Features.Projects.Queries.GetPagingProjectsByUserId
 {

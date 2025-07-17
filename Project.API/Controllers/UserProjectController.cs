@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Project.API.Extensions;
 using Project.Application.Features.UserProjects.Commands.AssignUserProject;
 using Project.Application.Features.UserProjects.Commands.UnassignUserProject;
@@ -25,6 +26,7 @@ namespace Project.API.Controllers
         /// <param name="ProjectId"></param>
         /// <param name="UserId"></param>
         /// <returns></returns>
+        [Authorize]
         [HttpPost("{ProjectId}/{UserId}")]
         public async Task<IActionResult> Create(string ProjectId, string UserId)
         {
@@ -42,6 +44,7 @@ namespace Project.API.Controllers
         /// <param name="ProjectId"></param>
         /// <param name="UserId"></param>
         /// <returns></returns>
+        [Authorize]
         [HttpDelete("{ProjectId}/{UserId}")]
         public async Task<IActionResult> Delete(string ProjectId, string UserId)
         {

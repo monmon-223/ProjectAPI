@@ -6,6 +6,8 @@ using Project.API.Middleware;
 using Project.Application.Common;
 using Project.Application.Features.DepartmentProjects.Commands.AssignDepartmentProject;
 using Project.Application.Features.DepartmentProjects.Commands.UnassignDepartmentProject;
+using Project.Application.Features.DepartmentProjects.Queries.IsInCompanyDepartment;
+using Project.Application.Features.DepartmentProjects.Queries.IsInCompanyTask;
 using Project.Application.Features.ProjectByDepartment.Queries;
 using Project.Application.Features.Projects.Commands.CreateProject;
 using Project.Application.Features.Projects.Commands.DeleteProject;
@@ -138,6 +140,8 @@ builder.Services.AddScoped<IQueryHandler<GetProjectByIdQuery, ProjectInfo>, GetP
 builder.Services.AddScoped<IQueryHandler<GetPagingOwnerProjectQuery, PageResult<ProjectOwnerResponse>>, GetPagingOwnerProjectQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetPagingProjectQuery, PageResult<ProjectResponse>>, GetPagingProjectQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetProjectByDepartmentQuery, List<ProjectInfo>>, GetProjectByDepartmentQueryHandler>();
+builder.Services.AddScoped<IQueryHandler<IsInCompanyQuery, bool>, IsInCompanyQueryHandler>();
+builder.Services.AddScoped<IQueryHandler<IsInCompanyTaskQuery, bool>, IsInCompanyTaskQueryHandler>();
 
 builder.Services.AddScoped<IQueryHandler<GetProjectByUserQuery, PageResult<ProjectOwnerResponse>>, GetProjectByUserQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetTasksByProjectIdQuery, PageResult<ProjectTaskResponse>>, GetTasksByProjectIdQueryHandler>();

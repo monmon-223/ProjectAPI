@@ -12,13 +12,11 @@ namespace Project.Application.Features.DepartmentProjects.Commands.AssignDepartm
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDepartmentService _departmentService;
-        private readonly ICurrentUserService _currentUser;
 
-        public AssignDepartmentProjectCommandHandler(IUnitOfWork unitOfWork, IDepartmentService departmentService, ICurrentUserService currentUser)
+        public AssignDepartmentProjectCommandHandler(IUnitOfWork unitOfWork, IDepartmentService departmentService)
         {
             _unitOfWork = unitOfWork;
             _departmentService = departmentService;
-            _currentUser = currentUser;
         }
         /// <summary>
         /// Xử lý yêu cầu tạo mới DepartmentProject
