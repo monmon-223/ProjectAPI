@@ -2,6 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Polly;
+using Polly.Extensions.Http;
 using Project.API.Middleware;
 using Project.Application.Common;
 using Project.Application.Features.DepartmentProjects.Commands.AssignDepartmentProject;
@@ -70,7 +72,13 @@ string connectionString = dbSettings?.GetConnectionString()
 
 // Đăng ký DbContext với PostgreSQL
 builder.Services.AddDbContext<DatabaseContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseNpgsql(connectionString, npgsqlOptions =>
+    {
+        npgsqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(5),
+            errorCodesToAdd: null);
+    }));
 
 // Đăng ký DatabaseSeeder
 builder.Services.AddTransient<DatabaseSeeder>();
@@ -155,19 +163,30 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddHttpClient<IDepartmentService, DepartmentService>(client =>
 {
     client.BaseAddress = new Uri("https://organization-api-dev.lighttail.com/swagger/index.html");
-});
+}).AddPolicyHandler(HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(2)));
+
 builder.Services.AddHttpClient<IAccountService, AccountService>(client =>
 {
     client.BaseAddress = new Uri("https://authorize-api-dev.lighttail.com/swagger/index.html");
-});
+}).AddPolicyHandler(HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(2)));
+
 builder.Services.AddHttpClient<IUserInfoService, UserInfoService>(client =>
 {
     client.BaseAddress = new Uri("https://authorize-api-dev.lighttail.com/swagger/index.html");
-});
+}).AddPolicyHandler(HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(2)));
+
 builder.Services.AddHttpClient<IClaimService, ClaimService>(client =>
 {
     client.BaseAddress = new Uri("https://authorize-api-dev.lighttail.com/swagger/index.html");
-});
+}).AddPolicyHandler(HttpPolicyExtensions
+    .HandleTransientHttpError()
+    .WaitAndRetryAsync(3, retryAttempt => TimeSpan.FromSeconds(2)));
 
 builder.Services.Configure<RouteOptions>(options =>
 {

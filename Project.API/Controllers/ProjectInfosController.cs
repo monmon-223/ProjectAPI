@@ -140,8 +140,8 @@ namespace Project.API.Controllers
         /// <param name="sortDirection">The sort direction ('asc' or 'desc'). Defaults to 'asc'.</param>
         /// <returns>An <see cref="IActionResult"/> containing a paginated result of projects and a success message.</returns>
         /// <exception cref="UnauthorizedAccessException">Thrown if the user is not authenticated.</exception>
-        [HttpGet("user")]
         [Authorize]
+        [HttpGet("user")]
         public async Task<IActionResult> GetProjectByUser([FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10,
             [FromQuery] string? sortColumn = "createdAt", [FromQuery] string? sortDirection = "asc")
         {

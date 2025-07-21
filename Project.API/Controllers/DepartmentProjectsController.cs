@@ -56,6 +56,7 @@ namespace Project.API.Controllers
             return NoContent();
         }
 
+        [Authorize]
         [HttpGet("{ProjectId}")]
         public async Task<IActionResult> IsInCompany(string ProjectId)
         {
@@ -67,6 +68,7 @@ namespace Project.API.Controllers
             return Ok(isInCompany);
         }
 
+        [Authorize]
         [HttpGet("task/{TaskId}")]
         public async Task<IActionResult> IsInCompanyTask(string TaskId)
         {
