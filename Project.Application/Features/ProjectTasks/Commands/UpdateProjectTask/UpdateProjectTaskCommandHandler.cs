@@ -5,6 +5,8 @@ using Project.Application.Interfaces.Service;
 using Project.Application.Interfaces.UnitOfWork;
 using Project.Domain.Common.Constants;
 using Project.Domain.Entities;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask
 {
@@ -20,39 +22,39 @@ namespace Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask
             _accountService = accountService;
             _claimService = claimService;
         }
+
         /// <summary>
         /// Handles the update operation for a project task based on the provided command.
         /// </summary>
         /// <remarks>This method performs the following operations: <list type="bullet"> <item>Validates
         /// the input command using a validator.</item> <item>Checks if the project task exists and throws an exception
         /// if it does not.</item> <item>Validates the existence of the specified user ID, if provided.</item>
-        /// <item>Checks for duplicate project task names and throws an exception if a duplicate is found.</item>
+        /// <item>Checks for circular parent-child relationships if ParentProjectTaskId is provided.</item>
         /// <item>Ensures that the due date and expire date are converted to UTC if provided.</item> <item>Updates the
         /// project task with the provided values and saves the changes to the repository.</item> </list></remarks>
-        /// <param name="command">The <see cref="UpdateProjectTaskCommand"/> containing the details of the project task to update. The command
-        /// must include the task ID and may optionally include updated values for the task's name, note, status, due
-        /// date, expire date, or assigned user.</param>
+        /// <param name="command">The <see cref="UpdateProjectTaskCommand"/> containing the details of the project task to update.</param>
         /// <returns>A <see cref="Task{TResult}"/> that represents the asynchronous operation. The result contains the updated
         /// <see cref="ProjectTask"/> object.</returns>
-        /// <exception cref="KeyNotFoundException">Thrown if the project task with the specified ID does not exist.</exception>
-        /// <exception cref="BadRequestException">Thrown if the specified user ID does not exist or if a project task with the same name already exists.</exception>
+        /// <exception cref="BadRequestException">Thrown if the specified user ID or parent task ID does not exist, 
+        /// if a circular reference is detected, or if the task ID is not found.</exception>
         public async Task<ProjectTask> HandleAsync(UpdateProjectTaskCommand command)
         {
-            // check User có quyền sửa task không
+            // Check user permission
             List<string> claimList = await _claimService.GetUserClaims();
             if (!claimList.Contains("PUT: /api/projecttasks/{id}"))
             {
                 throw new BadRequestException("Forbidden – You don't have permission.");
             }
 
-            // Gọi validator
+            // Validate command
             ProjectTaskValidator.ValidateUpdateProjectTask(command);
 
-            // Tìm để cập nhật
+            // Find task to update
             ProjectTask? projectTask = await _unitOfWork.GetRepository<ProjectTask>().GetByIdAsync(command.Id);
             if (projectTask == null)
                 throw new BadRequestException(MessageConstants.NotFound);
 
+            // Check if user exists
             if (!string.IsNullOrWhiteSpace(command.UserId) && !string.IsNullOrEmpty(command.UserId))
             {
                 bool isExist = await _accountService.IsAccountExistAsync(command.UserId);
@@ -60,15 +62,18 @@ namespace Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask
                     throw new BadRequestException("User Id: " + MessageConstants.NotFound);
             }
 
-            //// Check duplicate
-            //if (command.Name != null)
-            //{
-            //    var existingProjectTask = await _unitOfWork.GetRepository<ProjectTask>().FindAsync(p => p.Name.ToLower() == command.Name.ToLower() && p.Id != command.Id);
-            //    if (existingProjectTask.Any())
-            //        throw new BadRequestException($"ProjectTask với tên {command.Name} đã tồn tại, không thể cập nhật");
-            //}
+            // Check if parent task exists and prevent circular reference
+            if (!string.IsNullOrWhiteSpace(command.ParentProjectTaskId) && !string.IsNullOrEmpty(command.ParentProjectTaskId))
+            {
+                ProjectTask? parentTask = await _unitOfWork.GetRepository<ProjectTask>().GetByIdAsync(command.ParentProjectTaskId);
+                if (parentTask == null)
+                    throw new BadRequestException($"Parent Project Task Id: {MessageConstants.NotFound}");
 
-            // Chuyển đổi DueDate và ExpireDate thành DateTime với Kind.Utc
+                // Check for circular reference
+                await CheckForCircularReference(command.Id, command.ParentProjectTaskId, _unitOfWork);
+            }
+
+            // Convert dates to UTC
             DateTime? dueDate = command.DueDate;
             if (dueDate.HasValue)
             {
@@ -81,17 +86,54 @@ namespace Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask
                 expireDate = DateTime.SpecifyKind(expireDate.Value, DateTimeKind.Utc);
             }
 
+            // Update fields
             projectTask.Name = !string.IsNullOrWhiteSpace(command.Name) ? command.Name : projectTask.Name;
             projectTask.Note = !string.IsNullOrWhiteSpace(command.Note) ? command.Note : projectTask.Note;
             projectTask.Status = !string.IsNullOrWhiteSpace(command.Status) ? command.Status : projectTask.Status;
             projectTask.UserId = !string.IsNullOrWhiteSpace(command.UserId) ? command.UserId : projectTask.UserId;
             projectTask.DueDate = dueDate ?? projectTask.DueDate;
             projectTask.ExpireDate = expireDate ?? projectTask.ExpireDate;
+            projectTask.ParentProjectTaskId = command.ParentProjectTaskId ?? projectTask.ParentProjectTaskId;
 
-            // Cập nhật trong repository
+            // Update in repository
             _unitOfWork.GetRepository<ProjectTask>().Update(projectTask);
             await _unitOfWork.SaveAsync();
             return projectTask;
+        }
+
+        /// <summary>
+        /// Checks for circular references in the parent-child task hierarchy.
+        /// </summary>
+        /// <param name="taskId">The ID of the task being updated.</param>
+        /// <param name="parentTaskId">The ID of the parent task to check.</param>
+        /// <param name="unitOfWork">The unit of work for database access.</param>
+        /// <exception cref="BadRequestException">Thrown if a circular reference is detected.</exception>
+        private async Task CheckForCircularReference(string taskId, string parentTaskId, IUnitOfWork unitOfWork)
+        {
+            var visited = new HashSet<string>();
+            var currentTaskId = parentTaskId;
+
+            while (!string.IsNullOrEmpty(currentTaskId))
+            {
+                if (visited.Contains(currentTaskId))
+                {
+                    throw new BadRequestException("Circular reference detected in parent-child task hierarchy.");
+                }
+
+                visited.Add(currentTaskId);
+                var task = await unitOfWork.GetRepository<ProjectTask>().GetByIdAsync(currentTaskId);
+                if (task == null)
+                {
+                    break; // Task not found, stop checking
+                }
+
+                if (task.Id == taskId)
+                {
+                    throw new BadRequestException("Circular reference detected: Task cannot be its own ancestor.");
+                }
+
+                currentTaskId = task.ParentProjectTaskId;
+            }
         }
     }
 }

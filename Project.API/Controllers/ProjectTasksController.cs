@@ -32,11 +32,11 @@ namespace Project.API.Controllers
         /// Retrieves a paginated list of project tasks.
         /// </summary>
         /// <remarks>This method uses the specified <paramref name="pageIndex"/> and <paramref
-        /// name="pageSize"/>  to query and return a subset of project tasks. The response includes metadata about the 
+        /// name="pageSize"/> to query and return a subset of project tasks. The response includes metadata about the 
         /// total number of items and pages.</remarks>
         /// <param name="pageIndex">The zero-based index of the page to retrieve. Must be greater than or equal to 1.</param>
         /// <param name="pageSize">The number of items to include in each page. Must be greater than or equal to 1.</param>
-        /// <returns>An <see cref="IActionResult"/> containing a paginated result of project tasks,  along with a success
+        /// <returns>An <see cref="IActionResult"/> containing a paginated result of project tasks, along with a success
         /// message.</returns>
         [Authorize]
         [HttpGet]
@@ -55,14 +55,14 @@ namespace Project.API.Controllers
         /// Creates a new project task based on the provided request data.
         /// </summary>
         /// <remarks>The <c>DueDate</c> and <c>ExpireDate</c> fields in the request are expected to be in
-        /// the 'yyyy-MM-dd' format.  If these fields are provided, they will be converted to UTC <see cref="DateTime"/>
-        /// values.  If the conversion fails, a <see cref="BadRequestException"/> will be thrown.</remarks>
-        /// <param name="request">The request object containing the details of the project task to create.  This includes properties such as
-        /// the task name, note, status, due date, expiration date, user ID, and project ID.</param>
+        /// the 'yyyy-MM-dd' format. If these fields are provided, they will be converted to UTC <see cref="DateTime"/>
+        /// values. If the conversion fails, a <see cref="BadRequestException"/> will be thrown.</remarks>
+        /// <param name="request">The request object containing the details of the project task to create. This includes properties such as
+        /// the task name, note, status, due date, expiration date, user ID, project ID, and parent project task ID.</param>
         /// <returns>An <see cref="IActionResult"/> containing the created project task and a success message if the operation is
         /// successful.</returns>
         /// <exception cref="BadRequestException">Thrown if the <paramref name="request"/> contains an invalid <c>DueDate</c> or <c>ExpireDate</c> value that
-        /// cannot be parsed  into a valid <see cref="DateTime"/> using the format 'yyyy-MM-dd'.</exception>
+        /// cannot be parsed into a valid <see cref="DateTime"/> using the format 'yyyy-MM-dd'.</exception>
         [Authorize]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateProjectTaskRequest request)
@@ -98,11 +98,12 @@ namespace Project.API.Controllers
             {
                 Name = request.Name ?? string.Empty,
                 Note = request.Note,
-                Status = request.Status, // Gán trực tiếp chuỗi
+                Status = request.Status,
                 DueDate = dueDate,
                 ExpireDate = expireDate,
                 UserId = request.UserId ?? string.Empty,
-                ProjectId = request.ProjectId ?? string.Empty
+                ProjectId = request.ProjectId ?? string.Empty,
+                ParentProjectTaskId = request.ParentProjectTaskId
             };
             ProjectTask projectTask = await _dispatcher.DispatchAsync<CreateProjectTaskCommand, ProjectTask>(command);
             return this.OkResponse(projectTask, MessageConstants.SuccessCreate);
@@ -128,11 +129,14 @@ namespace Project.API.Controllers
         /// <summary>
         /// Updates an existing project task with the specified details.
         /// </summary>
+        /// <remarks>The <c>DueDate</c> and <c>ExpireDate</c> fields in the request are expected to be in
+        /// the 'yyyy-MM-dd' format. If these fields are provided, they will be converted to UTC <see cref="DateTime"/>
+        /// values. If the conversion fails, a <see cref="BadRequestException"/> will be thrown.</remarks>
         /// <param name="id">The unique identifier of the project task to update.</param>
-        /// <param name="request">The request object containing the updated details of the project task.</param>
-        /// <returns>An <see cref="IActionResult"/> representing the result of the update operation.  Returns a success response
+        /// <param name="request">The request object containing the updated details of the project task, including parent project task ID.</param>
+        /// <returns>An <see cref="IActionResult"/> representing the result of the update operation. Returns a success response
         /// with the updated project task if the operation is successful.</returns>
-        /// <exception cref="BadRequestException">Thrown if the <paramref name="request"/> contains an invalid <c>DueDate</c> or <c>ExpireDate</c>  that
+        /// <exception cref="BadRequestException">Thrown if the <paramref name="request"/> contains an invalid <c>DueDate</c> or <c>ExpireDate</c> that
         /// cannot be parsed into a valid <see cref="DateTime"/> using the format 'yyyy-MM-dd'.</exception>
         [Authorize]
         [HttpPut("{id}")]
@@ -173,11 +177,13 @@ namespace Project.API.Controllers
                 Status = request.Status,
                 DueDate = dueDate,
                 ExpireDate = expireDate,
-                UserId = request.UserId
+                UserId = request.UserId,
+                ParentProjectTaskId = request.ParentProjectTaskId
             };
             ProjectTask projectTask = await _dispatcher.DispatchAsync<UpdateProjectTaskCommand, ProjectTask>(command);
             return this.OkResponse(projectTask, MessageConstants.SuccessUpdate);
         }
+
         /// <summary>
         /// Deletes the project task with the specified identifier.
         /// </summary>
@@ -191,6 +197,7 @@ namespace Project.API.Controllers
             await _dispatcher.DispatchAsync(new DeleteProjectTaskCommand { Id = id });
             return NoContent();
         }
+
         /// <summary>
         /// Retrieves a paginated list of project tasks associated with the current user.
         /// </summary>
@@ -207,7 +214,7 @@ namespace Project.API.Controllers
         [HttpGet("user")]
         [Authorize]
         public async Task<IActionResult> GetTasksByUserId([FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 10,
-    [FromQuery] string? sortColumn = "createdAt", [FromQuery] string? sortDirection = "asc")
+            [FromQuery] string? sortColumn = "createdAt", [FromQuery] string? sortDirection = "asc")
         {
             GetPagingProjectTasksByUserIdQuery query = new GetPagingProjectTasksByUserIdQuery
             {
@@ -225,8 +232,8 @@ namespace Project.API.Controllers
         /// </summary>
         /// <remarks>This method is accessible only to users with the "Admin" or "Representative" roles.
         /// The response includes tasks sorted and paginated based on the provided parameters.</remarks>
-        /// <param name="projectId">The unique identifier of the project for which tasks are to be retrieved. This parameter is required and
-        /// cannot be null or empty.</param>
+        /// <param name="projectId">The unique identifier of the project for which tasks are to be retrieved. This parameter is required Str
+        /// ing? and cannot be null or empty.</param>
         /// <param name="pageIndex">The index of the page to retrieve. Defaults to 1 if not specified. Must be a positive integer.</param>
         /// <param name="pageSize">The number of tasks to include in each page. Defaults to 10 if not specified. Must be a positive integer.</param>
         /// <param name="sortColumn">The name of the column by which to sort the tasks. Defaults to "createdAt" if not specified.</param>
@@ -255,6 +262,4 @@ namespace Project.API.Controllers
             return this.OkResponse(tasks, MessageConstants.SuccessGet);
         }
     }
-
 }
-

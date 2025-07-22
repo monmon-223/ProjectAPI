@@ -9,5 +9,6 @@ namespace Project.Application.Features.ProjectTasks.Queries.GetPagingProjectTask
         public DateTimeOffset? DueDate { get; set; }
         public DateTimeOffset? ExpireDate { get; set; }
         public string? UserId { get; set; }
+        public string? ParentProjectTaskId { get; set; }
     }
 }

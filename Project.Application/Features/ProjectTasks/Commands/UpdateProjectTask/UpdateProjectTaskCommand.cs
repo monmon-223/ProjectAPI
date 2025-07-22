@@ -12,5 +12,6 @@ namespace Project.Application.Features.ProjectTasks.Commands.UpdateProjectTask
         public DateTime? DueDate { get; set; }
         public DateTime? ExpireDate { get; set; }
         public string? UserId { get; set; }
+        public string? ParentProjectTaskId { get; set; }
     }
 }

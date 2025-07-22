@@ -12,7 +12,6 @@ namespace Project.Application.Features.ProjectTasks.Commands.CreateProjectTask
         public DateTime? ExpireDate { get; set; }
         public string UserId { get; set; } = string.Empty;
         public string ProjectId { get; set; } = string.Empty;
+        public string? ParentProjectTaskId { get; set; }
     }
 }
-
-
