@@ -106,6 +106,9 @@ namespace Project.Infrastructure.Persistence.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("text");
 
+                    b.Property<string>("ParentProjectTaskId")
+                        .HasColumnType("text");
+
                     b.Property<string>("ProjectId")
                         .HasColumnType("text");
 

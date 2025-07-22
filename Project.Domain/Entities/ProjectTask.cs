@@ -11,5 +11,6 @@ namespace Project.Domain.Entities
         public DateTimeOffset? DueDate { get; set; }
         public DateTimeOffset? ExpireDate { get; set; }
         public string? ProjectId { get; set; }
+        public string? ParentProjectTaskId { get; set; }   
     }
 }
