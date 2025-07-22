@@ -1,4 +1,6 @@
-﻿namespace Project.Application.Common
+﻿using Project.Application.Features.Projects.Queries.GetPagingProject;
+
+namespace Project.Application.Common
 {
     public class PageResult<T>
     {
@@ -14,6 +16,11 @@
             TotalItems = totalItems;
             PageNumber = pageNumber < 1 ? 1 : pageNumber;
             PageSize = pageSize < 1 ? 10 : pageSize;
+        }
+
+        public static implicit operator PageResult<T>(PageResult<ProjectResponse> v)
+        {
+            throw new NotImplementedException();
         }
     }
 }

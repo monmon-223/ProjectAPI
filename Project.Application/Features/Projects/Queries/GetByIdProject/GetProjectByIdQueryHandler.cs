@@ -1,5 +1,6 @@
 ﻿using Project.Application.Common.Utils;
 using Project.Application.Exceptions;
+using Project.Application.Features.Projects.Queries.GetPagingProject;
 using Project.Application.Interfaces.CQRS.Queries;
 using Project.Application.Interfaces.Service;
 using Project.Application.Interfaces.UnitOfWork;
@@ -8,7 +9,7 @@ using Project.Domain.Entities;
 
 namespace Project.Application.Features.Projects.Queries.GetByIdProject
 {
-    public class GetProjectByIdQueryHandler : IQueryHandler<GetProjectByIdQuery, ProjectInfo>
+    public class GetProjectByIdQueryHandler : IQueryHandler<GetProjectByIdQuery, ProjectByIdResponse>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUserService _currentUser;
@@ -30,21 +31,45 @@ namespace Project.Application.Features.Projects.Queries.GetByIdProject
         /// <exception cref="BadRequestException">
         /// Được ném ra nếu không tìm thấy dự án nào với ID được cung cấp
         /// </exception>
-        public async Task<ProjectInfo> HandleAsync(GetProjectByIdQuery command)
+        public async Task<ProjectByIdResponse> HandleAsync(GetProjectByIdQuery query)
         {
             if(_currentUser.Role != "Admin")
             {
                 //check phải project của công ty mình không
-                await DepartmentUtils.IsInCompanyAsync(command.Id, _departmentService, _unitOfWork);
+                await DepartmentUtils.IsInCompanyAsync(query.Id, _departmentService, _unitOfWork);
             }
             //find project by id
-            ProjectInfo? project = project = await _unitOfWork.GetRepository<ProjectInfo>().GetByIdAsync(command.Id);
+            ProjectInfo? project = project = await _unitOfWork.GetRepository<ProjectInfo>().GetByIdAsync(query.Id);
 
             if (project == null)
             {
                 throw new BadRequestException(MessageConstants.NotFound);
             }
-            return project;
+
+            IEnumerable<ProjectTask> projectTasks = await _unitOfWork.GetRepository<ProjectTask>().FindAsync(x => x.ProjectId == query.Id && x.ParentProjectTaskId == null);
+            int totalTask = 0; 
+            int completeTask = 0;
+
+            if (projectTasks != null)
+            {
+                totalTask = projectTasks.Count(); 
+                completeTask = projectTasks.Where(x => x.Status.Equals("Complete")).Count();
+            }
+
+            double progressPercentage = 0; 
+            if (totalTask > 0)
+            {
+                progressPercentage = (int)Math.Round((double)completeTask / totalTask * 100);
+            }
+            ProjectByIdResponse projectResponse = new ProjectByIdResponse();
+            projectResponse.Id = project.Id;
+            projectResponse.Name = project.Name;
+            projectResponse.Description = project.Description;
+            projectResponse.DueDate = project.DueDate;
+            projectResponse.ExpireDate = project.ExpireDate;
+            projectResponse.progress = progressPercentage;
+
+            return projectResponse;
         }
     }
 }

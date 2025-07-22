@@ -144,7 +144,7 @@ builder.Services.AddScoped<ICommandHandler<AssignUserProjectCommand, UserProject
 builder.Services.AddScoped<ICommandHandler<UnassignUserProjectCommand>, UnassignUserProjectCommandHandler>();
 
 // Đăng ký các query handler
-builder.Services.AddScoped<IQueryHandler<GetProjectByIdQuery, ProjectInfo>, GetProjectByIdQueryHandler>();
+builder.Services.AddScoped<IQueryHandler<GetProjectByIdQuery, ProjectByIdResponse>, GetProjectByIdQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetPagingOwnerProjectQuery, PageResult<ProjectOwnerResponse>>, GetPagingOwnerProjectQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetPagingProjectQuery, PageResult<ProjectResponse>>, GetPagingProjectQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetProjectByDepartmentQuery, List<ProjectInfo>>, GetProjectByDepartmentQueryHandler>();

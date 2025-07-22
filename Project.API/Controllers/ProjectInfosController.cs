@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Project.API.Extensions;
 using Project.Application.Common;
@@ -124,7 +125,7 @@ namespace Project.API.Controllers
         public async Task<IActionResult> GetById(string id)
         {
             GetProjectByIdQuery query = new GetProjectByIdQuery { Id = id };
-            ProjectInfo project = await _dispatcher.DispatchQueryAsync<GetProjectByIdQuery, ProjectInfo>(query);
+            ProjectByIdResponse project = await _dispatcher.DispatchQueryAsync<GetProjectByIdQuery, ProjectByIdResponse>(query);
             return this.OkResponse(project, MessageConstants.SuccessGet);
         }
 

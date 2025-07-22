@@ -23,10 +23,12 @@ namespace Project.Application.Features.Projects.Queries.GetPagingProject
         /// </returns>
         public async Task<PageResult<ProjectResponse>> HandleAsync(GetPagingProjectQuery query)
         {
+           
+
             var selector = ObjectMapperExtensions.CreateMapExpression<ProjectInfo, ProjectResponse>();
 
             var orderByFunc = GetOrderByFunc(query.SortColumn, query.SortDirection);
-
+           
             IEnumerable<ProjectResponse> project = await _unitOfWork.GetRepository<ProjectInfo>().FindAsync(
                 predicate: null,
                 orderBy: q => q.OrderBy(p => p.CreatedAt),
@@ -34,6 +36,8 @@ namespace Project.Application.Features.Projects.Queries.GetPagingProject
                 pageIndex: query.Index,
                 pageSize: query.PageSize
                 );
+           
+    
             IEnumerable<ProjectInfo> total = await _unitOfWork.GetRepository<ProjectInfo>().GetAllAsync();
             return new PageResult<ProjectResponse>(project, total.Count(), query.Index, query.PageSize);
         }
