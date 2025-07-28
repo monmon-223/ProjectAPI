@@ -147,7 +147,7 @@ builder.Services.AddScoped<ICommandHandler<UnassignUserProjectCommand>, Unassign
 builder.Services.AddScoped<IQueryHandler<GetProjectByIdQuery, ProjectByIdResponse>, GetProjectByIdQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetPagingOwnerProjectQuery, PageResult<ProjectOwnerResponse>>, GetPagingOwnerProjectQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<GetPagingProjectQuery, PageResult<ProjectResponse>>, GetPagingProjectQueryHandler>();
-builder.Services.AddScoped<IQueryHandler<GetProjectByDepartmentQuery, List<ProjectInfo>>, GetProjectByDepartmentQueryHandler>();
+builder.Services.AddScoped<IQueryHandler<GetProjectByDepartmentQuery, List<ProjectByDepartmentResponse>>, GetProjectByDepartmentQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<IsInCompanyQuery, bool>, IsInCompanyQueryHandler>();
 builder.Services.AddScoped<IQueryHandler<IsInCompanyTaskQuery, bool>, IsInCompanyTaskQueryHandler>();
 

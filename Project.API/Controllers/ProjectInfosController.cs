@@ -167,7 +167,7 @@ namespace Project.API.Controllers
         public async Task<IActionResult> GetProjectByDepartment(string departmentId)
         {
             GetProjectByDepartmentQuery query = new GetProjectByDepartmentQuery() { DepartmentId = departmentId };
-            List<ProjectInfo> projects = await _dispatcher.DispatchQueryAsync<GetProjectByDepartmentQuery, List<ProjectInfo>>(query);
+            List<ProjectByDepartmentResponse> projects = await _dispatcher.DispatchQueryAsync<GetProjectByDepartmentQuery, List<ProjectByDepartmentResponse>>(query);
             return this.Ok(projects);
         }
     }

@@ -53,7 +53,7 @@ namespace Project.Application.Features.Projects.Queries.GetByIdProject
             if (projectTasks != null)
             {
                 totalTask = projectTasks.Count(); 
-                completeTask = projectTasks.Where(x => x.Status.Equals("Complete")).Count();
+                completeTask = projectTasks.Where(x => x.Status.Equals("Completed")).Count();
             }
 
             double progressPercentage = 0; 

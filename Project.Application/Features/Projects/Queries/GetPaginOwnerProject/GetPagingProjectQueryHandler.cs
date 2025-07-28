@@ -37,6 +37,27 @@ namespace Project.Application.Features.Projects.Queries.GetPagingOwnerProject
                 pageIndex: query.Index,
                 pageSize: query.PageSize
                 );
+            List<string> projectIdsInCurrentPage = project.Select(p => p.Id).ToList();
+            IEnumerable<ProjectTask> projectTasks = await _unitOfWork.GetRepository<ProjectTask>().FindAsync(pt => pt.ParentProjectTaskId == null && projectIdsInCurrentPage.Contains(pt.ProjectId));
+            IEnumerable<IGrouping<string, ProjectTask>> group = projectTasks.GroupBy(pt => pt.ProjectId);
+            // chuyen sang dictionary
+            Dictionary<string, List<ProjectTask>> dictionary = group.ToDictionary(g => g.Key, g => g.ToList());
+            // duyet qua tung project
+            foreach (var projectResponse in project)
+            {
+                int totalTask = 0;
+                int completedTask = 0;
+                int progressPercentage = 0;
+                if (dictionary.TryGetValue(projectResponse.Id, out var tasksForThisProject))
+                {
+                    totalTask = tasksForThisProject.Count;
+                    completedTask = tasksForThisProject.Count(pt => pt.Status.Equals("Completed", StringComparison.OrdinalIgnoreCase)); if (totalTask > 0)
+                    {
+                        progressPercentage = (int)Math.Round((double)completedTask / totalTask * 100);
+                    }
+                }
+                projectResponse.progress = progressPercentage;
+            }
             IEnumerable<ProjectInfo> total = await _unitOfWork.GetRepository<ProjectInfo>().GetAllAsync();
             return new PageResult<ProjectOwnerResponse>(project, total.Count(), query.Index, query.PageSize);
         }

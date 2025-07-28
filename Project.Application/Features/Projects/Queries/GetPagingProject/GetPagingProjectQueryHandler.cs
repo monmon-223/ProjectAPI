@@ -36,8 +36,30 @@ namespace Project.Application.Features.Projects.Queries.GetPagingProject
                 pageIndex: query.Index,
                 pageSize: query.PageSize
                 );
-           
-    
+            // list id cua project trang hien tai 
+            List<string> projectIdsInCurrentPage = project.Select(p => p.Id).ToList();
+            // 
+            IEnumerable<ProjectTask> projectTasks = await _unitOfWork.GetRepository<ProjectTask>().FindAsync(pt => pt.ParentProjectTaskId == null && projectIdsInCurrentPage.Contains(pt.ProjectId));
+            // gom nhom cac projecttask theo project id
+            IEnumerable<IGrouping<string, ProjectTask>> group = projectTasks.GroupBy(pt => pt.ProjectId);
+            // chuyen sang dictionary
+            Dictionary<string, List<ProjectTask>> dictionary = group.ToDictionary(g => g.Key, g => g.ToList());
+            // duyet qua tung project
+            foreach (var projectResponse in project)
+            {
+                int totalTask = 0;
+                int completedTask = 0;
+                int progressPercentage = 0;
+                if (dictionary.TryGetValue(projectResponse.Id, out var tasksForThisProject))
+                {
+                     totalTask = tasksForThisProject.Count;
+                    completedTask = tasksForThisProject.Count(pt => pt.Status.Equals("Completed", StringComparison.OrdinalIgnoreCase)); if (totalTask > 0)
+                    {
+                        progressPercentage = (int)Math.Round((double)completedTask / totalTask * 100);
+                    }
+                }
+                projectResponse.progress = progressPercentage;
+            }
             IEnumerable<ProjectInfo> total = await _unitOfWork.GetRepository<ProjectInfo>().GetAllAsync();
             return new PageResult<ProjectResponse>(project, total.Count(), query.Index, query.PageSize);
         }
